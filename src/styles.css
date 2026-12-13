@@ -2962,6 +2962,31 @@ h3 {
   transition: color var(--base);
 }
 
+/* ---- "look here": pulse the area a feedback message points to ---- */
+.attn {
+  position: relative;
+  z-index: 2;
+  border-radius: var(--radius);
+  animation: attn-ring 620ms var(--ease-out) 3 !important;
+}
+@keyframes attn-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(233, 166, 47, 0.75);
+  }
+  60% {
+    box-shadow: 0 0 0 9px rgba(233, 166, 47, 0.12);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(233, 166, 47, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attn {
+    animation: none !important;
+    box-shadow: 0 0 0 3px rgba(233, 166, 47, 0.8);
+  }
+}
+
 /* =====================================================================
    Responsive refinements (tablet + phone)
    The play screen stacks below 1024px: task, board, answer. The board

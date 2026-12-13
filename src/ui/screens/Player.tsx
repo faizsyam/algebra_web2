@@ -22,6 +22,7 @@ import { CheckResult, runCheck } from '../feedback';
 import { M } from '../Tile';
 import { useSession } from '../useSession';
 import { play } from '../sound';
+import { nudgeFor } from '../nudge';
 import { dropCmds, tapCmds } from '../workspace/drop';
 import { DragGhost, Workspace, WsUi, useFxTimer } from '../workspace/Workspace';
 import { InfoTip, InsightCard, Marks } from './common';
@@ -252,6 +253,7 @@ function PuzzleRun(p: RunProps) {
     (k: string) => {
       play('error');
       setToast(t(k));
+      nudgeFor(k);
       window.clearTimeout(toastTimer.current);
       toastTimer.current = window.setTimeout(() => setToast(null), 2600);
     },
@@ -375,9 +377,9 @@ function PuzzleRun(p: RunProps) {
     if (pz.distinct) {
       const others = { ...pz, validators: pz.validators.filter((v) => v.type !== 'distinct') };
       const base = runCheck({ ...others, validators: [...others.validators, pz.validators.find((v) => v.type === 'distinct')!] }, s.ws, ans);
-      if (!base.ok) return setSheet(base);
+      if (!base.ok) return (setSheet(base), nudgeFor(base.key));
       const key = s.ws.t === 'mat' ? JSON.stringify(countTiles(s.ws.tiles)) : '';
-      if (s.ws.t === 'mat' && !s.ws.tiles.length) return setSheet({ ok: false, key: 'fb.typedEmpty' });
+      if (s.ws.t === 'mat' && !s.ws.tiles.length) return (setSheet({ ok: false, key: 'fb.boardEmpty' }), nudgeFor('fb.boardEmpty'));
       if (saved.includes(key)) return setSheet({ ok: false, key: 'fb.distinctSame' });
       const ns = [...saved, key];
       setSaved(ns);
@@ -392,6 +394,7 @@ function PuzzleRun(p: RunProps) {
     setHighlight(r.highlight);
     setBadCells(r.badCells);
     setSheet(r);
+    nudgeFor(r.key);
   };
 
   const onAnswerButton = (k: AnswerTool) => {
