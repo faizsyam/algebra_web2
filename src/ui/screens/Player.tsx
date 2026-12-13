@@ -423,7 +423,6 @@ function PuzzleRun(p: RunProps) {
     if (!holes || stockCount(s.ws.stock) > 0 || !Object.keys(s.ws.b.cells).length) return null;
     return holes === 1 ? t('board.hole1') : t('board.holes', { n: holes });
   }, [s.ws, t, pz.impossible]);
-  const trayKinds = [...new Set([...pz.tray.map((x) => x.kind), ...(s.ws.t === 'frame' ? s.ws.stock.map((x) => x.kind) : [])])];
   const lines = useMemo(() => transcript(s.hist, s.idx, s.hist[0].ws.t === 'eq' ? pz.goal : undefined), [s.hist, s.idx, pz.goal]);
   const showFinal = solved ? pz.jadi ?? null : null;
   const stock = s.ws.t === 'frame' ? s.ws.stock : s.ws.t === 'eq' && s.ws.arr ? s.ws.arr.stock : [];
@@ -439,6 +438,11 @@ function PuzzleRun(p: RunProps) {
     for (const e of stock) seen.set(e.kind + e.sign, { ...e });
     return [...seen.values()].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || b.sign - a.sign);
   }, [s.hist, s.idx, s.ws, stock]);
+  // kinds offered by Add zero pair / Add many: the extra tiles plus every kind the puzzle started with
+  // (not only what is left, or a used-up x strip could never get a zero pair). Zero pairs of x² never help a rectangle.
+  // With x² in play a zero pair of strips is always an option, even when the puzzle starts with no strips (x² − 9).
+  const zeroExtra: Kind[] = s.ws.t === 'frame' && pz.tools.includes('stockZeroPair') ? [...(counted.some((x) => x.kind === 'x2') ? (['x'] as Kind[]) : []), 'unit'] : [];
+  const trayKinds = [...new Set([...pz.tray.map((x) => x.kind), ...counted.map((x) => x.kind).filter((k) => !(s.ws.t === 'frame' && k === 'x2')), ...zeroExtra])].sort((a, b) => KINDS.indexOf(a) - KINDS.indexOf(b));
   const uTray = settings.tileSize === 'large' ? 44 : 36;
   const notebookShown = level !== 'L2' && level !== 'L3' ? true : solved;
   const hintTexts = [pz.hints?.[0] ?? H1[pz.type], pz.hints?.[1], pz.hints?.[2]];

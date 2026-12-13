@@ -1,6 +1,7 @@
 import { lockedSquare, type WS } from '../engine/commands';
 import type { Validator } from '../engine/validators';
 import { L, TR, eqws, frameArrange, frameMul, frameValidC, fromP, pz } from './dsl';
+import { quadHints } from './eqHints';
 import type { Lesson, Phase, Puzzle, Tool, Unit } from './types';
 
 const sq = (h: number) => (h < 0 ? `x - ${-h}` : `x + ${h}`);
@@ -54,6 +55,7 @@ function quad(id: string, phase: Phase, Ls: string, Rs: string, roots: string[] 
     validators: [{ type: 'roots', set: roots }],
     // always a keypad: hiding it when there is no real solution would give the answer away
     answer: { roots: true },
+    hints: quadHints(Ls, Rs, roots),
     ...opts,
   });
 }
@@ -157,6 +159,7 @@ function complete(id: string, phase: Phase, start: string, add: number, opts: Pa
   return arrange(id, phase, start, {
     text: L('Susun menjadi persegi: x² di sudut, setengah ubin x di kanan, setengah di bawah. Lalu isi sudut yang kosong dengan satuan kuning.', 'Make a square: x² in the corner, half the strips on the right, half below. Then fill the empty corner with yellow units.'),
     jadi: undefined,
+    tray: TR.pos1,
     success: L(`Tambah ${add} satuan untuk melengkapi kuadrat.`, `Add ${add} units to complete the square.`),
     ...opts,
   });

@@ -1,7 +1,48 @@
 import type { WS } from '../engine/commands';
 import type { Validator } from '../engine/validators';
+import { P } from '../engine/parse';
+import { coef } from '../engine/poly';
+import { rnum } from '../engine/rational';
 import { L, T, TR, rectDone, frameDiv, frameFactor, frameMul, frameValidC, fromP, mat, noZones, pz, val, zoned } from './dsl';
-import type { Level, Lesson, Phase, Puzzle, Unit } from './types';
+import type { L10n, Level, Lesson, Phase, Puzzle, Unit } from './types';
+
+/**
+ * Hints for an x² rectangle with sides (x + qa)(x + qb), worked out from the tiles so no level can leave
+ * the learner stuck: when the given strips can't make the sides, the hints say to add zero pairs of strips.
+ */
+function rectHints(area: string, a: string, b: string): L10n[] {
+  const n = (s: string, i: number) => rnum(coef(P(s), i));
+  const qa = n(a, 0);
+  const qb = n(b, 0);
+  const sx = n(area, 1);
+  const needPos = Math.max(qa, 0) + Math.max(qb, 0);
+  const needNeg = Math.max(-qa, 0) + Math.max(-qb, 0);
+  const z = Math.min(needPos - Math.max(sx, 0), needNeg - Math.max(-sx, 0));
+  const strip = (q: number, id: boolean) => `${Math.abs(q)} ${q > 0 ? (id ? 'biru' : 'blue') : id ? 'merah' : 'red'}`;
+  const units = Math.abs(qa * qb);
+  const uCol = (id: boolean) => (qa * qb > 0 ? (id ? 'kuning' : 'yellow') : id ? 'merah' : 'red');
+  const where = (id: boolean) =>
+    id
+      ? `Kanan x²: ${qb ? `${Math.abs(qb)} ubin x ${qb > 0 ? 'biru' : 'merah'}` : 'kosong'}. Bawah x²: ${qa ? `${Math.abs(qa)} ubin x ${qa > 0 ? 'biru' : 'merah'}` : 'kosong'}.`
+      : `Right of x²: ${qb ? strip(qb, false) + ' strips' : 'nothing'}. Below x²: ${qa ? strip(qa, false) + ' strips' : 'nothing'}.`;
+  const last = L(
+    `${where(true)}${units ? ` Sudut: ${units} satuan ${uCol(true)}.` : ''} Sisi-sisinya ${a} dan ${b}.`,
+    `${where(false)}${units ? ` Corner: ${units} ${uCol(false)} units.` : ''} The sides are ${a} and ${b}.`,
+  );
+  if (z > 0)
+    return [
+      L('Ubin x yang ada tidak cukup untuk menutup persegi panjang. Apa yang bernilai nol tapi memberi ubin x lagi?', 'The strips you have can’t close the rectangle. What is worth zero but gives you more strips?'),
+      L(`Tekan Tambah pasangan nol, pilih ubin x, tambah ${z}. Kamu dapat ${z} biru dan ${z} merah, dan nilainya tetap sama.`, `Press Add zero pair, choose the x strip and add ${z}. You get ${z} blue and ${z} red (a zero pair), and the value stays the same.`),
+      last,
+    ];
+  return [
+    L('x² di sudut, ubin x di kanan dan di bawahnya, satuan mengisi sudut seberang.', 'x² in the corner, strips to its right and below it, units fill the far corner.'),
+    units
+      ? L(`Sudutnya memuat (ubin x di kanan) × (ubin x di bawah) satuan. Kamu punya ${units} satuan.`, `The corner holds (strips on the right) × (strips below) units. You have ${units} units.`)
+      : L('Tidak ada satuan, jadi semua ubin x berada di satu sisi.', 'There are no units, so all the strips go on one side.'),
+    last,
+  ];
+}
 
 const W = 22;
 const H = 9;
@@ -106,6 +147,7 @@ function divE(id: string, phase: Phase, area: string, side: string, other: strin
     validators: [{ type: 'frameValid' }, { type: 'usesAll', p: area }, { type: 'frameEdges', a: side, b: other }, ...typed(r, other)],
     answer: ans(r),
     jadi: `(${t(area)}) \\div (${side}) = ${other}`,
+    hints: side.includes('x') ? rectHints(area, side, other) : undefined,
     ...opts,
   });
 }
@@ -125,6 +167,7 @@ function factorE(id: string, phase: Phase, area: string, a: string | null, b: st
     impossible: !a,
     answer: ans(r, 'factored'),
     jadi: a && b ? `${t(area)} = (${a})(${b})` : undefined,
+    hints: a && b && a.includes('x') ? rectHints(area, a, b) : undefined,
     ...opts,
   });
 }
@@ -384,13 +427,7 @@ const l27: Lesson = {
       success: L('Sisi atasnya x + 2, jadi (x² + 3x + 2) : (x + 1) = x + 2. Periksa: (x + 1)(x + 2) = x² + 3x + 2 ✓', 'The top edge is x + 2, so (x² + 3x + 2) ÷ (x + 1) = x + 2. Check: (x + 1)(x + 2) = x² + 3x + 2 ✓'),
     }),
     divE('s2.l7.t1', 'try', 'x^2+5x+6', 'x+2', 'x+3'),
-    divE('s2.l7.m1', 'master', 'x^2+3x-4', 'x-1', 'x+4', {
-      hints: [
-        L('3 ubin x tidak cukup untuk melengkapi persegi panjang.', '3 strips can’t complete the rectangle.'),
-        L('Untuk melengkapi persegi panjang kita perlu satu pasangan nol tambahan.', 'To complete the rectangle we need an extra zero pair.'),
-        L('Tambah satu pasangan x/−x. Sisi atasnya x + 4.', 'Add one x/−x pair. The top edge is x + 4.'),
-      ],
-    }),
+    divE('s2.l7.m1', 'master', 'x^2+3x-4', 'x-1', 'x+4'),
     divE('s2.l7.m2', 'master', '2x+6', '2', 'x+3'),
     divE('s2.l7.b1', 'bonus', 'x^2-9', 'x-3', 'x+3'),
   ],
@@ -421,9 +458,7 @@ const l28: Lesson = {
     }),
     factorE('s2.l8.t1', 'try', 'x^2+5x+4', 'x+1', 'x+4'),
     factorE('s2.l8.t2', 'try', 'x^2+3x', 'x', 'x+3'),
-    factorE('s2.l8.m1', 'master', 'x^2+2x-8', 'x-2', 'x+4', {
-      hints: [L('Strip yang ada tidak cukup. Apa yang bernilai nol?', 'The strips you have aren’t enough. What’s worth zero?'), L('Tambah 2 pasangan nol ubin x.', 'Add 2 zero pairs of strips.'), L('4 biru di kanan, 2 merah di bawah, 8 satuan merah di sudut.', '4 blue right, 2 red below, 8 red units in the corner.')],
-    }),
+    factorE('s2.l8.m1', 'master', 'x^2+2x-8', 'x-2', 'x+4'),
     factorE('s2.l8.m2', 'master', 'x^2-5x+6', 'x-2', 'x-3'),
     factorE('s2.l8.m3', 'master', 'x^2-4', 'x+2', 'x-2', { readout: 'L2' }),
     factorE('s2.l8.b1', 'bonus', 'x^2+x+1', null, null, {

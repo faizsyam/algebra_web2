@@ -1,6 +1,7 @@
 import { isPending, type WS } from '../engine/commands';
 import type { Validator } from '../engine/validators';
 import { L, TR, and, eqSide, eqSolved, eqws, pz } from './dsl';
+import { linearHints } from './eqHints';
 import type { Level, Lesson, Phase, Puzzle, Tool, Unit } from './types';
 
 const BASE_TOOLS: Tool[] = ['remove', 'pair', 'addZeroPair', 'bulk'];
@@ -21,6 +22,7 @@ function solve(id: string, phase: Phase, Ls: string, Rs: string, v: number, opts
     answer: typed.length ? { form: 'solved' } : undefined,
     eq: { L: Ls, R: Rs },
     jadi: `x = ${v}`,
+    hints: linearHints(Ls, Rs, v),
     ...opts,
   });
 }
