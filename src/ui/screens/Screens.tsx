@@ -392,7 +392,7 @@ function Welcome({ cont }: { cont: { label: string; where?: string; go: () => vo
         </ul>
         <div className="wc-actions">
           {cont && (
-            <button className="btn primary wc-start" onClick={cont.go}>
+            <button className="btn wc-start" onClick={cont.go}>
               {cont.label} <ArrowRight size={18} strokeWidth={2.4} />
             </button>
           )}

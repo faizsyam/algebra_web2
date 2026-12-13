@@ -1136,9 +1136,10 @@ h3 {
   font-size: 0.9rem;
 }
 .wc-steps li {
-  display: flex;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.45rem;
   animation: rise 360ms var(--ease-out) both;
 }
 .wc-steps li:nth-child(1) {
@@ -1151,6 +1152,7 @@ h3 {
   animation-delay: 380ms;
 }
 .wc-dot {
+  justify-self: center;
   width: 12px;
   height: 12px;
   border-radius: 3px;
@@ -1186,6 +1188,21 @@ h3 {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* warm, quiet call to action: clearly the next step, without shouting over the stages */
+.wc-start {
+  background: #fbefd6;
+  border-color: #eed7a6;
+  color: #5e3d06;
+  font-weight: 650;
+}
+.wc-start:hover {
+  background: #f8e6c0;
+  border-color: #e6c88a;
+}
+.wc-start:focus-visible {
+  outline: 2px solid #c88a14;
+  outline-offset: 2px;
 }
 .wc-start svg {
   transition: transform var(--release);
