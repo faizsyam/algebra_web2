@@ -46,7 +46,16 @@ export const TileShape = memo(function TileShape({
           <Glyph sym={label} cx={w / 2} cy={h / 2} fs={fs} className="tile-label" />
         ) : (
           <text className="tile-label" x={w / 2} y={h / 2} fontSize={fs} dominantBaseline="central" textAnchor="middle">
-            {label}
+            {/* the variable x is set as an italic math letter so it never reads as a times sign */}
+            {label.split(/(x)/).map((part, i) =>
+              part === 'x' ? (
+                <tspan key={i} className="tile-var">
+                  x
+                </tspan>
+              ) : (
+                part
+              ),
+            )}
           </text>
         ))}
     </g>

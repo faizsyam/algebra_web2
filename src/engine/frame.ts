@@ -306,15 +306,18 @@ export function squareInfo(b: Builder): { h: Rat } | null {
   if (!isComplete(b)) return null;
   const sorted = (l: Len[]) => [...l].sort().join('');
   if (sorted(b.rows) !== sorted(b.cols)) return null;
-  if (b.rows[0] !== 'X' || b.rows.slice(1).some((l) => l !== '1')) return null;
-  const x2 = b.cells[ck(0, 0)];
+  // one X and only units on each edge; the x² may sit in any corner of the arrangement
+  const xr = b.rows.indexOf('X');
+  const xc = b.cols.indexOf('X');
+  if (xr < 0 || xc < 0 || b.rows.some((l, i) => i !== xr && l !== '1') || b.cols.some((l, i) => i !== xc && l !== '1')) return null;
+  const x2 = b.cells[ck(xr, xc)];
   if (!x2 || x2.sign !== 1) return null;
   const n = b.rows.length - 1;
   let s: Sign | null = null;
   for (const [k, v] of Object.entries(b.cells)) {
     const [r, c] = k.split(',').map(Number);
-    if (r === 0 && c === 0) continue;
-    if (r === 0 || c === 0) {
+    if (r === xr && c === xc) continue;
+    if (r === xr || c === xc) {
       if (s === null) s = v.sign;
       else if (s !== v.sign) return null;
     } else if (v.sign !== 1) return null;

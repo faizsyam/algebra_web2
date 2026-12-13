@@ -15,6 +15,7 @@ import { Attempt, useStore } from '../../state/store';
 import { ANSWER_TOOLS, type AnswerTool, AnswerButtons, Keypad, LensSlider, Notebook, Readout, StockPanel, Toolbar, Tray } from '../chrome';
 import { selectedCellKeys } from '../workspace/BuilderLayer';
 import { askFor } from '../../content/ask';
+import { autoSolved, isAutoPuzzle, stepProgress } from '../../content/steps';
 import { ArrowLeft, Check, ChevronDown, ChevronUp, CircleCheck, Lightbulb, NotebookPen, SkipForward, Trophy, Zap } from 'lucide-react';
 import { useDrag } from '../dnd';
 import { CheckResult, runCheck } from '../feedback';
@@ -306,18 +307,20 @@ function PuzzleRun(p: RunProps) {
   // discover steps
   useEffect(() => {
     if (!pz.steps) return;
-    let n = stepReached.current;
-    while (n < pz.steps.length && pz.steps[n].done(s.ws)) n++;
+    const auto = isAutoPuzzle(pz);
+    let n = stepProgress(pz.steps, s.ws, stepReached.current, s.hist[0].ws);
+    // a correct board finishes the puzzle even if it was reached by a route the steps did not foresee
+    if (auto && n < pz.steps.length && autoSolved(pz, s.ws, n, s.idx > 0)) n = pz.steps.length;
     if (n !== stepReached.current) {
-      if (n > stepReached.current) play('step');
+      if (n > stepReached.current && n < pz.steps.length) play('step');
       stepReached.current = n;
       force((x) => x + 1);
     }
-    if (n === pz.steps.length && !pz.answer && !pz.choice && !solved) {
+    if (auto && n === pz.steps.length && !solved) {
       const h = window.setTimeout(succeed, 450);
       return () => window.clearTimeout(h);
     }
-  }, [s.ws, pz, solved, succeed]);
+  }, [s.ws, s.hist, s.idx, pz, solved, succeed]);
 
   // drop handler registration
   const dispatch = s.dispatch;

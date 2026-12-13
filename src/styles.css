@@ -256,6 +256,12 @@ h3 {
   user-select: none;
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
+.tile-var {
+  font-family: KaTeX_Math, 'Cambria Math', 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.18em;
+}
 .tile.hue-unit .tile-label {
   fill: var(--unit-label);
 }
@@ -670,6 +676,46 @@ h3 {
 .phase-chip.challenge {
   background: #1c2330;
   color: #fff;
+}
+.reset-confirm {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #f1c5c7;
+  border-radius: 12px;
+  background: #fdf1f1;
+  font-size: 0.92rem;
+  animation: rise 260ms var(--ease-out) both;
+}
+.reset-confirm p {
+  margin: 0;
+}
+.reset-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.reset-done {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #bfe3cf;
+  border-radius: 12px;
+  background: #eef8f2;
+  animation: rise 260ms var(--ease-out) both;
+}
+.reset-done > svg {
+  color: var(--success);
+  flex: none;
+}
+.reset-done > div {
+  flex: 1;
+  min-width: 12rem;
+}
+.reset-done p {
+  margin: 0.15rem 0 0;
 }
 .confirm {
   display: inline-flex;

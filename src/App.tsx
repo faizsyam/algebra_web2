@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { useLayoutEffect, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { useLocale } from './i18n';
 import { useStore } from './state/store';
 import { FreeMat } from './ui/screens/FreeMat';
@@ -9,6 +9,17 @@ import { play, setSoundEnabled } from './ui/sound';
 
 /** Controls whose own action already makes a sound (tiles, tools, Check) stay out of the generic tap. */
 const QUIET = '.ws-host, .tray-strip, .stock, .rail, .check-btn, .answer-btns, [data-sfx="off"]';
+
+/** Every page opens at the top, also on Back/Forward (the browser would otherwise restore the old offset). */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+    document.querySelectorAll('.play, .task-col').forEach((el) => el.scrollTo(0, 0));
+  }, [pathname]);
+  return null;
+}
 
 function Keyed({ mode }: { mode: 'lesson' | 'challenge' | 'testout' }) {
   const { id } = useParams();
@@ -38,6 +49,7 @@ export function App() {
   }, []);
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/welcome" element={<Navigate to="/" replace />} />

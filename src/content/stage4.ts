@@ -78,7 +78,7 @@ const l41: Lesson = {
       success: L('(x + 3)² = x² + 6x + 9: x², 3 ubin x di kanan, 3 di bawah, 9 satuan di sudut.', '(x + 3)² = x² + 6x + 9: x², 3 strips right, 3 below, 9 units in the corner.'),
     }),
     arrange('s4.l1.d2', 'discover', 'x^2+6x+9', {
-      steps: [{ text: L('Sekarang ubinnya lepas. Jadikan persegi: bagi 6 ubin x jadi 3 dan 3.', 'Now the tiles are loose. Make a square: split the 6 strips 3 and 3.'), done: (ws) => ws.t === 'frame' && ws.stock.length === 0 && !!ws.b.rows.length && ws.b.rows.join() === ws.b.cols.join() && Object.keys(ws.b.cells).length === ws.b.rows.length ** 2 }],
+      steps: [{ text: L('Sekarang ubinnya lepas. Jadikan persegi: bagi 6 ubin x jadi 3 dan 3.', 'Now the tiles are loose. Make a square: split the 6 strips 3 and 3.'), done: (ws) => ws.t === 'frame' && ws.stock.length === 0 && !!ws.b.rows.length && [...ws.b.rows].sort().join() === [...ws.b.cols].sort().join() && Object.keys(ws.b.cells).length === ws.b.rows.length ** 2 }],
       insight: 'middleHalf',
       success: L('Bagian tengah dibagi dua: setengah ubin x di tiap sisi.', 'The middle is split in half: half the strips on each side.'),
     }),

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { INSIGHTS, STAGES, findLesson, stageOfUnit, lessonState, nextLesson, pendingPrereqs, requiredLessons, unitStatus, type LessonState, type UnitStatus } from '../../content';
-import { ArrowLeft, ArrowRight, BookOpen, Info, Settings, Shapes, Sparkles, Trophy, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CircleCheck, Info, RotateCcw, Settings, Shapes, Sparkles, Trophy, Zap } from 'lucide-react';
 import { useT, useLocale, detectLocale } from '../../i18n';
 import { M, TileShape } from '../Tile';
 import type { Kind } from '../../engine/tiles';
 import { useStore } from '../../state/store';
 import { Marks, StageArt, InsightCard } from './common';
+import { play } from '../sound';
 
 export function StatusIcon({ state, size = 22 }: { state: LessonState; size?: number }) {
   const { t } = useT();
@@ -239,7 +240,8 @@ export function Insights() {
 export function SettingsScreen() {
   const { t } = useT();
   const s = useStore();
-  const [confirm, setConfirm] = useState(false);
+  const [resetState, setResetState] = useState<'idle' | 'confirm' | 'done'>('idle');
+  const hasProgress = !!(s.resume || s.insights.length || Object.keys(s.lessons).length || Object.keys(s.units).length || Object.keys(s.attempts).length);
   const [imp, setImp] = useState('');
   const [exp, setExp] = useState('');
   const loc = s.locale ?? detectLocale();
@@ -308,20 +310,44 @@ export function SettingsScreen() {
       </section>
       <section className="set-group">
         <h3>{t('set.reset')}</h3>
-        {confirm ? (
-          <div className="confirm">
-            {t('set.resetConfirm')}{' '}
-            <button className="btn small danger" onClick={() => (s.resetAll(), setConfirm(false))}>
-              {t('btn.yes')}
-            </button>
-            <button className="btn small ghost" onClick={() => setConfirm(false)}>
-              {t('btn.no')}
-            </button>
+        {resetState === 'done' ? (
+          <div className="reset-done" role="status">
+            <CircleCheck size={20} />
+            <div>
+              <b>{t('set.resetDone')}</b>
+              <p className="muted small">{t('set.resetDoneSub')}</p>
+            </div>
+            <Link to="/" className="btn small">
+              {t('set.resetHome')}
+            </Link>
+          </div>
+        ) : resetState === 'confirm' ? (
+          <div className="reset-confirm" role="alertdialog" aria-label={t('set.reset')}>
+            <p>{t('set.resetConfirm')}</p>
+            <div className="reset-actions">
+              <button
+                className="btn small danger"
+                autoFocus
+                onClick={() => {
+                  s.resetAll();
+                  play('remove');
+                  setResetState('done');
+                }}
+              >
+                {t('set.resetYes')}
+              </button>
+              <button className="btn small ghost" onClick={() => setResetState('idle')}>
+                {t('set.resetCancel')}
+              </button>
+            </div>
           </div>
         ) : (
-          <button className="btn small" onClick={() => setConfirm(true)}>
-            {t('set.reset')}
-          </button>
+          <>
+            <button className="btn small" onClick={() => setResetState('confirm')} disabled={!hasProgress}>
+              <RotateCcw size={15} /> {t('set.reset')}
+            </button>
+            {!hasProgress && <p className="muted small">{t('set.resetNone')}</p>}
+          </>
         )}
       </section>
       <section className="set-group">

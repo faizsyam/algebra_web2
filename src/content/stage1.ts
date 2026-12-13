@@ -331,7 +331,7 @@ const l15: Lesson = {
           ),
           done: and(countKind('unit', 1, 7), val('4')),
         },
-        { text: L('Nilainya tetap 4! Sekarang ambil 7 ubin kuning.', 'The value is still 4! Now take away 7 yellow tiles.'), done: and(val('-3'), countKind('unit', 1, 0)) },
+        { text: L('Nilainya tetap 4! Sekarang ambil 7 ubin kuning.', 'The value is still 4! Now take away 7 yellow tiles.'), done: val('-3') },
       ],
       jadi: '4 - 7 = -3',
       success: L('Kamu menambah 3 pasangan nol supaya bisa mengambil 7. Tersisa 3 merah: −3.', 'You added 3 zero pairs so you could take away 7. That left 3 red tiles: −3.'),

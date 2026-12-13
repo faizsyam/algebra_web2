@@ -111,12 +111,13 @@ export const useStore = create<Store>((set, get) => ({
     if (!get().insights.includes(i)) set({ insights: [...get().insights, i] });
   },
   setResume: (resume) => set({ resume }),
-  resetAll: () => set({ ...defaults(), locale: get().locale, settings: get().settings }),
+  // optional fields (resume, placement, basicsSeen) are not in defaults(), so clear them explicitly or they survive the merge
+  resetAll: () => set({ ...defaults(), resume: undefined, placement: undefined, basicsSeen: undefined, locale: get().locale, settings: get().settings }),
   exportSave: () => btoa(unescape(encodeURIComponent(JSON.stringify(snapshot(get()))))),
   importSave: (s) => {
     try {
       const data = migrate(JSON.parse(decodeURIComponent(escape(atob(s.trim())))));
-      set(data);
+      set({ resume: undefined, placement: undefined, basicsSeen: undefined, ...data });
       return true;
     } catch {
       return false;

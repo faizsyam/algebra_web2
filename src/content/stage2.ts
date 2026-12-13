@@ -283,7 +283,7 @@ const l24: Lesson = {
       tools: ['combine', 'pair', 'flip', 'remove'],
       steps: [
         { text: L('Pilih semua ubin di kelompok kedua (seret kotak), lalu tekan Balik tanda.', 'Select every tile in the second group (drag a box), then press Flip sign.'), done: val('-x^2+x-2', 1) },
-        { text: L('Sekarang gabungkan dan pasangkan.', 'Now combine and pair off.'), done: (ws) => ws.t === 'mat' && !ws.zones && val('x^2+4x-3')(ws) && !ws.tiles.some((a) => ws.tiles.some((b) => a.kind === b.kind && a.sign !== b.sign)) },
+        { text: L('Sekarang gabungkan dan pasangkan.', 'Now combine and pair off.'), done: (ws) => ws.t === 'mat' && val('x^2+4x-3')(ws) && !ws.tiles.some((a) => ws.tiles.some((b) => a.kind === b.kind && a.sign !== b.sign)) },
       ],
     }),
     addSub('s2.l4.t1', 'try', '(x + 5) - (3x - 2)', 'x+5', '3x-2', '-2x+7'),

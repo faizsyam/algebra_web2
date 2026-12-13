@@ -326,3 +326,13 @@ describe('² key input', () => {
     expect(typedOk('x²−8x+16', '(x-4)^2', 'expanded')).toBe(true);
   });
 });
+
+describe('square found wherever x² sits', () => {
+  it('(x + 2)² with x² in the bottom-right corner', () => {
+    const cells: Record<string, { kind: 'x2' | 'x' | 'unit'; sign: 1 }> = {};
+    for (let r = 0; r < 3; r++)
+      for (let c = 0; c < 3; c++) cells[`${r},${c}`] = { kind: r === 2 && c === 2 ? 'x2' : r === 2 || c === 2 ? 'x' : 'unit', sign: 1 };
+    const b = { ...emptyBuilder(), rows: ['1', '1', 'X'], cols: ['1', '1', 'X'], cells } as Builder;
+    expect(squareInfo(b)?.h).toEqual(rat(2));
+  });
+});
