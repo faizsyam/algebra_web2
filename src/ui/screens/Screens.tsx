@@ -289,6 +289,12 @@ export function SettingsScreen() {
         </label>
       </section>
       <section className="set-group">
+        <label className="switch">
+          <input type="checkbox" checked={s.settings.sound} onChange={(e) => s.setSettings({ sound: e.target.checked })} />
+          {t('set.sound')}
+        </label>
+      </section>
+      <section className="set-group">
         <h3>{t('set.export')}</h3>
         <button className="btn small" onClick={() => setExp(s.exportSave())}>
           {t('set.export')}

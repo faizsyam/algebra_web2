@@ -20,6 +20,7 @@ import { useDrag } from '../dnd';
 import { CheckResult, runCheck } from '../feedback';
 import { M } from '../Tile';
 import { useSession } from '../useSession';
+import { play } from '../sound';
 import { dropCmds, tapCmds } from '../workspace/drop';
 import { DragGhost, Workspace, WsUi, useFxTimer } from '../workspace/Workspace';
 import { InsightCard, Marks } from './common';
@@ -125,6 +126,7 @@ export function Player({ mode }: { mode: Mode }) {
       if (ok) store.setUnit(ctx.unit.id, mode === 'challenge' ? { challengePassed: true } : { testedOut: true });
     }
     setDone(true);
+    if (mode === 'lesson' || ctx.puzzles.filter((p) => res[p.id]?.solved && res[p.id].maxHint < 3).length >= ctx.puzzles.length - 1) play('complete');
   };
 
   if (done) {
@@ -206,6 +208,7 @@ export function Player({ mode }: { mode: Mode }) {
         if (pz.insight && !earned.current.includes(pz.insight)) {
           earned.current.push(pz.insight);
           store.addInsight(pz.insight);
+          window.setTimeout(() => play('insight'), 650);
         }
         if (pz.jadi) jadis.current.push(pz.jadi);
       }}
@@ -242,6 +245,7 @@ function PuzzleRun(p: RunProps) {
   const toastTimer = useRef<number>(0);
   const showErr = useCallback(
     (k: string) => {
+      play('error');
       setToast(t(k));
       window.clearTimeout(toastTimer.current);
       toastTimer.current = window.setTimeout(() => setToast(null), 2600);
@@ -292,7 +296,12 @@ function PuzzleRun(p: RunProps) {
     setSolved(true);
     p.onSolved({ solved: true, checks, maxHint: hint as 0 | 1 | 2 | 3, peeks, ms: Date.now() - start.current });
     setSheet({ ok: true });
+    play('correct');
   }, [solved, checks, hint, peeks, p]);
+
+  useEffect(() => {
+    if (sheet && !sheet.ok) play('wrong');
+  }, [sheet]);
 
   // discover steps
   useEffect(() => {
@@ -300,6 +309,7 @@ function PuzzleRun(p: RunProps) {
     let n = stepReached.current;
     while (n < pz.steps.length && pz.steps[n].done(s.ws)) n++;
     if (n !== stepReached.current) {
+      if (n > stepReached.current) play('step');
       stepReached.current = n;
       force((x) => x + 1);
     }
@@ -365,6 +375,7 @@ function PuzzleRun(p: RunProps) {
       const ns = [...saved, key];
       setSaved(ns);
       if (ns.length >= pz.distinct) return succeed();
+      play('step');
       setToast(t('fb.distinctSaved', { k: pz.distinct - ns.length }));
       s.reset();
       return;

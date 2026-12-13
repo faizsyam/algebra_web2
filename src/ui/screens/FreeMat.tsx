@@ -11,6 +11,7 @@ import { selectedCellKeys } from '../workspace/BuilderLayer';
 import { ArrowLeft } from 'lucide-react';
 import { useDrag } from '../dnd';
 import { useSession } from '../useSession';
+import { play } from '../sound';
 import { dropCmds, tapCmds } from '../workspace/drop';
 import { DragGhost, Workspace, WsUi, useFxTimer } from '../workspace/Workspace';
 
@@ -30,6 +31,7 @@ export function FreeMat() {
   const tm = useRef(0);
   const showErr = useCallback(
     (k: string) => {
+      play('error');
       setToast(t(k));
       window.clearTimeout(tm.current);
       tm.current = window.setTimeout(() => setToast(null), 2400);

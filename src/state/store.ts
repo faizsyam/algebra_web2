@@ -6,6 +6,7 @@ export interface Settings {
   motion: 'system' | 'full' | 'reduced';
   tileSize: 'normal' | 'large';
   highContrast: boolean;
+  sound: boolean;
 }
 export interface Attempt {
   solved: boolean;
@@ -44,7 +45,7 @@ function defaults(): SaveV1 {
   return {
     version: 1,
     locale: null,
-    settings: { motion: 'system', tileSize: 'normal', highContrast: false },
+    settings: { motion: 'system', tileSize: 'normal', highContrast: false, sound: true },
     units: {},
     lessons: {},
     attempts: {},

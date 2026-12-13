@@ -5,6 +5,10 @@ import { useStore } from './state/store';
 import { FreeMat } from './ui/screens/FreeMat';
 import { Player } from './ui/screens/Player';
 import { Home, Insights, SettingsScreen, StageScreen } from './ui/screens/Screens';
+import { play, setSoundEnabled } from './ui/sound';
+
+/** Controls whose own action already makes a sound (tiles, tools, Check) stay out of the generic tap. */
+const QUIET = '.ws-host, .tray-strip, .stock, .rail, .check-btn, .answer-btns, [data-sfx="off"]';
 
 function Keyed({ mode }: { mode: 'lesson' | 'challenge' | 'testout' }) {
   const { id } = useParams();
@@ -21,7 +25,17 @@ export function App() {
     el.classList.toggle('reduce-motion', reduce);
     el.classList.toggle('high-contrast', settings.highContrast);
     el.classList.toggle('large-tiles', settings.tileSize === 'large');
+    setSoundEnabled(settings.sound);
   }, [settings, loc]);
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest?.('button, a, [role="button"], input[type="checkbox"], summary');
+      if (!el || el.closest(QUIET) || (el as HTMLButtonElement).disabled) return;
+      play('tap');
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
   return (
     <BrowserRouter>
       <Routes>

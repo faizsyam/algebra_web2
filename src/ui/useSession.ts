@@ -2,6 +2,41 @@ import { useCallback, useRef, useState } from 'react';
 import { Cmd, WS, apply } from '../engine/commands';
 import type { Entry } from '../engine/transcript';
 import { pairFx, Fx } from './workspace/Workspace';
+import { Sfx, play } from './sound';
+
+function sfxFor(cmd: Cmd): Sfx | null {
+  switch (cmd.type) {
+    case 'place':
+    case 'cellPlace':
+    case 'addZeroPair':
+    case 'stockZeroPair':
+      return 'place';
+    case 'edgeSet':
+      return cmd.sign === null ? 'remove' : 'place';
+    case 'move':
+    case 'cellMove':
+      return 'move';
+    case 'remove':
+    case 'cellRemove':
+    case 'cellsRemove':
+    case 'stockRemove':
+      return 'remove';
+    case 'flip':
+    case 'flipAll':
+    case 'flipSide':
+    case 'cellFlip':
+    case 'cellsFlip':
+    case 'edgeFlip':
+      return 'flip';
+    case 'pair':
+    case 'clearZeroPairs':
+      return 'pair';
+    case 'autoMirror':
+      return null;
+    default:
+      return 'shift';
+  }
+}
 
 let fxId = 0;
 
@@ -21,6 +56,8 @@ export function useSession(init: () => WS, onError: (k: string) => void) {
         return false;
       }
       ref.current = { hist: [...hist.slice(0, idx + 1), o], idx: idx + 1 };
+      const sfx = sfxFor(cmd);
+      if (sfx) play(sfx);
       if (cmd.type === 'pair' || cmd.type === 'clearZeroPairs') {
         const pts = pairFx(cur, o.ws);
         setFx(pts.map((p) => ({ ...p, id: ++fxId })));
@@ -33,17 +70,20 @@ export function useSession(init: () => WS, onError: (k: string) => void) {
 
   const undo = useCallback(() => {
     if (ref.current.idx > 0) {
+      play('undo');
       ref.current = { ...ref.current, idx: ref.current.idx - 1 };
       bump((n) => n + 1);
     }
   }, []);
   const redo = useCallback(() => {
     if (ref.current.idx < ref.current.hist.length - 1) {
+      play('undo');
       ref.current = { ...ref.current, idx: ref.current.idx + 1 };
       bump((n) => n + 1);
     }
   }, []);
   const reset = useCallback(() => {
+    if (ref.current.idx > 0) play('remove');
     ref.current = { hist: [{ ws: init(), cls: 'silent' }], idx: 0 };
     bump((n) => n + 1);
   }, [init]);
