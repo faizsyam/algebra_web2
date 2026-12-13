@@ -1764,6 +1764,7 @@ h3 {
 }
 .board-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.8rem;
@@ -2994,6 +2995,53 @@ h3 {
 }
 .lens-val {
   transition: color var(--base);
+}
+
+/* ---- the two equations a square gives ---- */
+.cases {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+.cases-title {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.case {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.35rem 0.5rem 0.35rem 0.8rem;
+  min-height: 40px;
+}
+.case.current {
+  border-color: #e9c27a;
+  background: #fffcf6;
+}
+.case.found {
+  border-color: #1f9d6b;
+}
+.case-x {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+.case.found .case-x {
+  color: #157a52;
+  font-weight: 700;
+}
+.case-state {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #8a5a0c;
 }
 
 /* ---- "look here": pulse the area a feedback message points to ---- */

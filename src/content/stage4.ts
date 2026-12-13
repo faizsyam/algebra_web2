@@ -217,8 +217,8 @@ const l45: Lesson = {
         { text: L('(x + 3)² = 16. Tekan Cari sisinya.', '(x + 3)² = 16. Press Find the side.'), done: branched },
         {
           text: L(
-            'Selesaikan x + 3 = 4 dengan ubin. Ubin menunjukkan panjang, dan panjang selalu positif. Tapi (−4) × (−4) = 16 juga! Jadi x + 3 = −4 juga. Tulis kedua penyelesaian.',
-            'Solve x + 3 = 4 with tiles. Tiles show lengths, and lengths are positive. But (−4) × (−4) = 16 too! So x + 3 = −4 as well. Type both solutions.',
+            'Sisinya bisa 4 atau −4, karena keduanya dikuadratkan jadi 16. Selesaikan kedua kasus di atas papan, lalu tulis kedua x.',
+            'The side can be 4 or −4, since both square to 16. Solve both cases shown above the board, then type both x values.',
           ),
           done: () => false,
         },

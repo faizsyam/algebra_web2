@@ -1,3 +1,4 @@
+import { Cases } from '../Cases';
 import { InfoTip } from './common';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -183,6 +184,7 @@ function FreeInner(p: {
             <div className="board-head">
               {p.readout ? <Readout ws={s.ws} level="L0" lensX={lensX} peekLeft={false} onPeek={() => {}} /> : <span />}
               <LensSlider lensX={lensX} setLensX={setLensX} />
+              <Cases ws={s.ws} hist={s.hist.slice(0, s.idx + 1).map((h) => h.ws)} onShow={(sign) => s.dispatch({ type: 'showCase', sign })} />
             </div>
             <div className="ws-wrap">
               <Workspace ws={s.ws} dispatch={dispatch} ui={ui} X={lensX ?? 3.6} lens={lensX !== null} ghosts="none" fx={s.fx} labels={p.labels} scale={p.settings.tileSize === 'large' ? 1.25 : 1} onError={p.showErr} />

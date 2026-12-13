@@ -23,6 +23,7 @@ import { M } from '../Tile';
 import { useSession } from '../useSession';
 import { play } from '../sound';
 import { nudgeFor } from '../nudge';
+import { Cases } from '../Cases';
 import { dropCmds, tapCmds } from '../workspace/drop';
 import { DragGhost, Workspace, WsUi, useFxTimer } from '../workspace/Workspace';
 import { InfoTip, InsightCard, Marks } from './common';
@@ -586,6 +587,7 @@ function PuzzleRun(p: RunProps) {
             <div className="board-head">
               <Readout ws={s.ws} level={level} lensX={lensX} peekLeft={peekUntil > Date.now()} onPeek={() => (setPeeks((n) => n + 1), setPeekUntil(Date.now() + 2000))} />
               <LensSlider lensX={lensX} setLensX={setLensX} />
+              <Cases ws={s.ws} hist={s.hist.slice(0, s.idx + 1).map((h) => h.ws)} onShow={(sign) => s.dispatch({ type: 'showCase', sign })} />
               {clashNote ? (
                 <p className="board-note warn" role="status">
                   {tr(clashNote)}

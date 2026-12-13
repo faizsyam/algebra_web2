@@ -265,6 +265,26 @@ describe('equation', () => {
     expect(e.otherBranch).toBe('x + 3 = −4');
     expect(peq(tilesValue(e.L), P('x+3'))).toBe(true);
     expect(peq(tilesValue(e.R), poly(4))).toBe(true);
+
+    // the second case can be put on the board and solved with tiles: x + 3 = −4 → x = −7
+    run({ type: 'showCase', sign: -1 });
+    expect((ws as EqWS).cases?.cur).toBe(-1);
+    expect(peq(tilesValue((ws as EqWS).R), poly(-4))).toBe(true);
+    run({ type: 'place', kind: 'unit', sign: -1, side: 'L', count: 3 });
+    run({ type: 'place', kind: 'unit', sign: -1, side: 'R', count: 3 });
+    const w = ws as EqWS;
+    for (const u of w.L.filter((t) => t.kind === 'unit' && t.sign === 1)) {
+      const neg = (ws as EqWS).L.find((t) => t.kind === 'unit' && t.sign === -1)!;
+      run({ type: 'pair', a: u.id, b: neg.id });
+    }
+    expect(solvedValue(ws as EqWS)).toEqual(rat(-7));
+  });
+  it('find the side shows both cases when the side is not a whole number', () => {
+    let ws: WS = makeEq([{ kind: 'x2', sign: 1 }], units(5), 30, 12);
+    ws = ok(apply(ws, { type: 'arrange', side: 'L', on: true }));
+    ws = ok(apply(ws, { type: 'cellPlace', kind: 'x2', sign: 1, r: 'new', c: 'new', from: 'stock' }));
+    ws = ok(apply(ws, { type: 'findSide' }));
+    expect((ws as EqWS).cases).toMatchObject({ k: 5, cur: 0 });
   });
   it('find the side refuses a negative square', () => {
     let ws: WS = makeEq([{ kind: 'x2', sign: 1 }], units(-3), 30, 12);

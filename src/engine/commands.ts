@@ -74,6 +74,8 @@ export interface EqWS {
   flipPending: Side | null;
   arr: Arr | null;
   otherBranch: string | null;
+  /** After Find the side: (x + h)² = k, so two equations to solve. `cur` is the one on the board (0 = neither). */
+  cases?: { side: Side; h: number; k: number; cur: 1 | -1 | 0 } | null;
   autoMirror: boolean;
 }
 export type WS = MatWS | FrameWS | EqWS;
@@ -104,6 +106,7 @@ export type Cmd =
   | { type: 'share'; k: number }
   | { type: 'arrange'; side: Side; on: boolean }
   | { type: 'findSide' }
+  | { type: 'showCase'; sign: 1 | -1 }
   | { type: 'autoMirror'; on: boolean };
 
 export interface Note {
@@ -170,6 +173,18 @@ export function solvedValue(ws: EqWS): Rat | null {
 }
 
 // ---------- helpers ----------
+
+/** Lay out x + h on the square's side and the number it equals (positive or negative) on the other. */
+function sideCase(ws: EqWS, side: Side, h: number, value: number): EqWS {
+  const area = (s: Side) => (s === 'L' ? ws.areaL : ws.areaR);
+  const o: Side = side === 'L' ? 'R' : 'L';
+  const specs: { kind: Kind; sign: Sign }[] = [{ kind: 'x', sign: 1 }];
+  for (let i = 0; i < Math.abs(h); i++) specs.push({ kind: 'unit', sign: h > 0 ? 1 : -1 });
+  const units = Array.from({ length: Math.abs(value) }, () => ({ kind: 'unit' as Kind, sign: (value > 0 ? 1 : -1) as Sign }));
+  const own = layoutFlow(placeTiles([], specs, area(side), {}).tiles, area(side));
+  const oth = layoutFlow(placeTiles([], units, area(o), {}).tiles, area(o));
+  return { ...ws, L: side === 'L' ? own : oth, R: side === 'R' ? own : oth };
+}
 
 function areaFor(ws: MatWS, zone?: number): Rect {
   return ws.zones && zone !== undefined ? ws.zones[zone] ?? ws.area : ws.area;
@@ -511,17 +526,31 @@ function applyEq(ws: EqWS, cmd: Cmd): Outcome {
       if (!ot.every((t) => isConst(KIND_VALUE[t.kind]))) return { err: 'err.needConst' };
       const k = rnum(coef(tilesValue(ot), 0));
       if (k < 0) return { err: 'err.negSquare' };
-      const root = Math.round(Math.sqrt(k));
-      if (root * root !== k) return { err: 'err.notPerfect' };
       const h = rnum(sq.h);
-      const sideSpecs: { kind: Kind; sign: Sign }[] = [{ kind: 'x', sign: 1 }];
-      for (let i = 0; i < Math.abs(h); i++) sideSpecs.push({ kind: 'unit', sign: h > 0 ? 1 : -1 });
-      const sTiles = layoutFlow(placeTiles([], sideSpecs, area(sq.side), {}).tiles, area(sq.side));
-      const oTiles = layoutFlow(placeTiles([], Array.from({ length: root }, () => ({ kind: 'unit' as Kind, sign: 1 as Sign })), area(o), {}).tiles, area(o));
       const lhs = fmtPoly(poly(sq.h, 1));
-      next = { ...ws, arr: null, otherBranch: root ? `${lhs} = ${fmtPoly(poly(-root))}` : null };
-      next = withSide(withSide(next, sq.side, sTiles), o, oTiles);
+      const root = Math.round(Math.sqrt(k));
+      // not a whole-number side: tiles can't show it, but the two cases are still shown
+      if (root * root !== k)
+        return { ws: { ...ws, cases: { side: sq.side, h, k, cur: 0 } }, cls: 'change', note: { key: 'note.foundSidePM', p: `${lhs} = √${k}` } };
+      next = sideCase(ws, sq.side, h, root);
+      next = { ...next, arr: null, otherBranch: root ? `${lhs} = ${fmtPoly(poly(-root))}` : null, cases: root ? { side: sq.side, h, k, cur: 1 } : null };
       return { ws: next, cls: 'change', note: { key: root ? 'note.foundSidePM' : 'note.foundSide', p: root ? `${lhs} = ${root}` : undefined } };
+    }
+    case 'showCase': {
+      const c = ws.cases;
+      const root = c ? Math.round(Math.sqrt(c.k)) : 0;
+      if (!c || !root || root * root !== c.k) return { err: 'err.tool' };
+      next = sideCase(ws, c.side, c.h, cmd.sign * root);
+      next = {
+        ...next,
+        arr: null,
+        netL: P0,
+        netR: P0,
+        flipPending: null,
+        otherBranch: `${fmtPoly(poly(rat(c.h), 1))} = ${fmtPoly(poly(-cmd.sign * root))}`,
+        cases: { ...c, cur: cmd.sign },
+      };
+      return { ws: next, cls: 'silent' };
     }
     case 'cellPlace':
     case 'cellRemove':
