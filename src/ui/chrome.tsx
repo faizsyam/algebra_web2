@@ -550,7 +550,8 @@ export function toTex(s: string): string {
     .replace(/√\s*(\d+)/g, '\\sqrt{$1}')
     .replace(/±/g, '\\pm ')
     .replace(/\*/g, '\\times ')
-    .replace(/(\d+)\/(\d+)/g, '\\tfrac{$1}{$2}');
+    .replace(/(\d+)\/(\d+)/g, '\\tfrac{$1}{$2}')
+    .replace(/\s*\bor\b\s*/g, '\\text{ or }');
 }
 
 export function Keypad({ value, onChange, onEnter, stage4, label }: { value: string; onChange: (v: string) => void; onEnter: () => void; stage4: boolean; label: string }) {
@@ -566,17 +567,24 @@ export function Keypad({ value, onChange, onEnter, stage4, label }: { value: str
   return (
     <div className="keypad">
       <label className="kp-label">{label}</label>
-      <div className="kp-display">
+      {/* one display: the answer as it will be read (rendered maths); the real input sits invisibly
+          on top so a physical keyboard still types into it */}
+      <div className="kp-display" onClick={() => inputRef.current?.focus()}>
+        <span className="kp-out" aria-hidden>
+          {value ? <M tex={toTex(value)} /> : <span className="kp-ph">{t('answer.placeholder')}</span>}
+          <span className="kp-caret" />
+        </span>
         <input
           ref={inputRef}
+          className="kp-input"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && onEnter()}
-          placeholder={t('answer.placeholder')}
           inputMode="none"
+          autoComplete="off"
+          spellCheck={false}
           aria-label={label}
         />
-        <span className="kp-preview">{value && <M tex={toTex(value)} />}</span>
       </div>
       <div className={`kp-keys${stage4 ? ' wide' : ''}`}>
         {keys.map((k) => (
@@ -586,6 +594,10 @@ export function Keypad({ value, onChange, onEnter, stage4, label }: { value: str
                 <span className="kp-box" aria-hidden />
                 <span className="kp-exp">2</span>
               </>
+            ) : k === 'atau' ? (
+              t('kp.or')
+            ) : k === 'x' ? (
+              <span className="tile-var">x</span>
             ) : (
               k
             )}
