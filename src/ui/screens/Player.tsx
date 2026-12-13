@@ -24,7 +24,7 @@ import { useSession } from '../useSession';
 import { play } from '../sound';
 import { dropCmds, tapCmds } from '../workspace/drop';
 import { DragGhost, Workspace, WsUi, useFxTimer } from '../workspace/Workspace';
-import { InsightCard, Marks } from './common';
+import { InfoTip, InsightCard, Marks } from './common';
 
 type Mode = 'lesson' | 'challenge' | 'testout';
 
@@ -572,8 +572,10 @@ function PuzzleRun(p: RunProps) {
           {(pz.tray.length > 0 || counted.length > 0) && (
             <div className="tray-strip">
               <div className="tray-side">
-                <div className="col-label">{t('ws.tray')}</div>
-                <div className="tray-help">{t(counted.length ? (pz.tray.length ? 'ws.mixedHelp' : 'ws.countedHelp') : 'ws.trayHelp')}</div>
+                <div className="col-label">
+                  {t('ws.tray')}
+                  <InfoTip text={t(counted.length ? (pz.tray.length ? 'ws.mixedHelp' : 'ws.countedHelp') : 'ws.trayHelp')} />
+                </div>
               </div>
               <Tray items={pz.tray} counted={counted} u={uTray} onTap={(k, sg) => onTray(k, sg)} onTapCounted={(k, sg) => onTray(k, sg, true)} label={t('ws.tray')} />
             </div>

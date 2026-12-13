@@ -6,7 +6,7 @@ import { useT, useLocale, detectLocale } from '../../i18n';
 import { M, TileShape } from '../Tile';
 import type { Kind } from '../../engine/tiles';
 import { useStore } from '../../state/store';
-import { Marks, StageArt, InsightCard } from './common';
+import { Flag, Marks, StageArt, InsightCard } from './common';
 import { play } from '../sound';
 
 export function StatusIcon({ state, size = 22 }: { state: LessonState; size?: number }) {
@@ -256,11 +256,11 @@ export function SettingsScreen() {
       <section className="set-group">
         <h3>{t('set.language')}</h3>
         <div className="seg">
-          <button className={loc === 'id' ? 'active' : ''} onClick={() => s.setLocale('id')}>
-            Bahasa Indonesia
+          <button className={`lang-opt${loc === 'id' ? ' active' : ''}`} onClick={() => s.setLocale('id')} aria-pressed={loc === 'id'}>
+            <Flag loc="id" /> Bahasa Indonesia
           </button>
-          <button className={loc === 'en' ? 'active' : ''} onClick={() => s.setLocale('en')}>
-            English
+          <button className={`lang-opt${loc === 'en' ? ' active' : ''}`} onClick={() => s.setLocale('en')} aria-pressed={loc === 'en'}>
+            <Flag loc="en" /> English
           </button>
         </div>
       </section>
@@ -352,7 +352,21 @@ export function SettingsScreen() {
       </section>
       <section className="set-group">
         <h3>{t('set.about')}</h3>
-        <p className="muted">{t('set.aboutText')}</p>
+        <dl className="credits">
+          <div>
+            <dt>{t('about.dev')}</dt>
+            <dd>Faizuddarain Syam, S.Kom., M.Sc.</dd>
+          </div>
+          <div>
+            <dt>{t('about.concept')}</dt>
+            <dd>Prof. Dr. Syamsudhuha, M.Sc.</dd>
+          </div>
+          <div>
+            <dt>{t('about.sources')}</dt>
+            <dd>{t('about.sourcesText')}</dd>
+          </div>
+        </dl>
+        <p className="muted small">{t('about.storage')}</p>
       </section>
     </div>
   );
@@ -393,11 +407,11 @@ function Welcome({ cont }: { cont: { label: string; where?: string; go: () => vo
         <div className="wc-top">
           <span className="wc-kicker">{t('welcome.kicker')}</span>
           <div className="seg small wc-lang" role="group" aria-label={t('first.lang')}>
-            <button className={loc === 'id' ? 'active' : ''} onClick={() => s.setLocale('id')}>
-              ID
+            <button className={loc === 'id' ? 'active' : ''} onClick={() => s.setLocale('id')} aria-pressed={loc === 'id'} aria-label="Bahasa Indonesia" title="Bahasa Indonesia">
+              <Flag loc="id" />
             </button>
-            <button className={loc === 'en' ? 'active' : ''} onClick={() => s.setLocale('en')}>
-              EN
+            <button className={loc === 'en' ? 'active' : ''} onClick={() => s.setLocale('en')} aria-pressed={loc === 'en'} aria-label="English" title="English">
+              <Flag loc="en" />
             </button>
           </div>
         </div>

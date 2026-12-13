@@ -1,9 +1,56 @@
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Info } from 'lucide-react';
 import { INSIGHTS, findLesson } from '../../content';
 import type { InsightId } from '../../content/types';
 import { useT } from '../../i18n';
 import type { LessonProg } from '../../state/store';
 import { M, TileIcon, TileShape } from '../Tile';
+
+/** A small (i) that shows its help text on hover, keyboard focus or tap. */
+export function InfoTip({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <span className={`info-tip${open ? ' open' : ''}`} onMouseLeave={() => setOpen(false)}>
+      <button type="button" className="info-btn" aria-label={text} aria-describedby={id} data-sfx="off" onClick={() => setOpen((o) => !o)} onBlur={() => setOpen(false)}>
+        <Info size={14} aria-hidden />
+      </button>
+      <span role="tooltip" id={id} className="info-pop">
+        {text}
+      </span>
+    </span>
+  );
+}
+
+/** Language flags, drawn in SVG (Windows shows flag emoji as plain letters). */
+export function Flag({ loc, h = 14 }: { loc: 'id' | 'en'; h?: number }) {
+  const w = h * 1.5;
+  if (loc === 'id')
+    return (
+      <svg className="flag" width={w} height={h} viewBox="0 0 3 2" aria-hidden>
+        <rect width="3" height="1" fill="#ce1126" />
+        <rect y="1" width="3" height="1" fill="#fff" />
+      </svg>
+    );
+  return (
+    <svg className="flag" width={w} height={h} viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden>
+      <clipPath id="uk-c">
+        <path d="M0,0 v40 h60 v-40 z" />
+      </clipPath>
+      <clipPath id="uk-t">
+        <path d="M30,20 h30 v20 z v20 h-30 z h-30 v-20 z v-20 h30 z" />
+      </clipPath>
+      <g clipPath="url(#uk-c)">
+        <path d="M0,0 v40 h60 v-40 z" fill="#012169" />
+        <path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" strokeWidth="8" />
+        <path d="M0,0 L60,40 M60,0 L0,40" clipPath="url(#uk-t)" stroke="#c8102e" strokeWidth="5" />
+        <path d="M30,0 v40 M0,20 h60" stroke="#fff" strokeWidth="12" />
+        <path d="M30,0 v40 M0,20 h60" stroke="#c8102e" strokeWidth="7" />
+      </g>
+    </svg>
+  );
+}
 
 /** Lesson marks (§8.7): unit = complete, x-strip = mastered, x² = bonus. */
 export function Marks({ p, size = 18, labels }: { p?: LessonProg; size?: number; labels?: boolean }) {

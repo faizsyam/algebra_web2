@@ -364,7 +364,13 @@ h3 {
   transition: fill var(--fast);
 }
 .area-bg.active {
-  stroke: #cfc6b5;
+  fill: #fffcf6;
+  stroke: #e9c27a;
+  stroke-width: 0.065;
+}
+.area-bg.inactive {
+  fill: #faf8f4;
+  stroke: var(--line);
 }
 .area-bg.over {
   fill: #fbfaf6;
@@ -1172,8 +1178,41 @@ h3 {
   color: #8a5a0c;
 }
 .wc-lang button {
-  padding: 0.2rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.55rem;
   font-size: 0.78rem;
+}
+.flag {
+  display: block;
+  flex: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.wc-lang button:not(.active) .flag {
+  opacity: 0.55;
+  filter: saturate(0.6);
+}
+.lang-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.credits {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0.25rem 0 0.9rem;
+}
+.credits dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.credits dd {
+  margin: 0.15rem 0 0;
+  line-height: 1.4;
 }
 .wc-title {
   font-size: 1.6rem;
@@ -1559,7 +1598,7 @@ h3 {
 }
 .tray-side {
   flex: none;
-  width: 150px;
+  width: auto;
   display: grid;
   gap: 0.2rem;
 }
@@ -1613,6 +1652,65 @@ h3 {
   font-size: 0.74rem;
   color: var(--ink-muted);
   line-height: 1.3;
+}
+.col-label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.info-tip {
+  position: relative;
+  display: inline-flex;
+}
+.info-btn {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: help;
+}
+.info-btn:hover,
+.info-btn:focus-visible {
+  background: #efeae0;
+  color: var(--ink);
+}
+.info-pop {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translate(-50%, -4px);
+  z-index: 40;
+  width: max-content;
+  max-width: 240px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.35;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--fast),
+    transform var(--fast),
+    visibility var(--fast);
+}
+.info-tip:hover .info-pop,
+.info-tip.open .info-pop,
+.info-btn:focus-visible + .info-pop {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
 }
 .board-col {
   grid-area: board;
@@ -2886,6 +2984,44 @@ h3 {
 }
 .rail::-webkit-scrollbar {
   display: none;
+}
+
+/* The action rail never grows past the board: with many actions (equations, Free Mat) the
+   buttons go two to a row, icon above label, and if the board is still shorter the list
+   scrolls inside the rail. The popover stays outside the scrolling list, so it is not clipped. */
+@media (min-width: 1024px) {
+  .rail-history,
+  .rail-confirm,
+  .rail-title {
+    flex: none;
+  }
+  .rail-tools {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    margin: 0 -0.2rem;
+    padding: 0 0.2rem 0.1rem;
+  }
+  .play .rail.rail-many {
+    width: 188px;
+  }
+  .play .rail.rail-many .rail-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.3rem;
+  }
+  .play .rail.rail-many .tool {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    text-align: center;
+    padding: 0.45rem 0.3rem;
+    min-height: 58px;
+    font-size: 0.74rem;
+    line-height: 1.12;
+    hyphens: auto;
+  }
 }
 
 @media (max-width: 1023px) {

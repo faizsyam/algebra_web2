@@ -1,3 +1,4 @@
+import { InfoTip } from './common';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { WS, makeEq, makeMat } from '../../engine/commands';
@@ -157,8 +158,10 @@ function FreeInner(p: {
             <div className="board-main">
           <div className="tray-strip">
           <div className="tray-side">
-            <div className="col-label">{t('ws.tray')}</div>
-            <div className="tray-help">{t('free.new')}</div>
+            <div className="col-label">
+              {t('ws.tray')}
+              <InfoTip text={t('free.new') + ' ' + t('ws.trayHelp')} />
+            </div>
           </div>
           <Tray
             items={p.tray}

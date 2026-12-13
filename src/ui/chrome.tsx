@@ -358,7 +358,7 @@ export function Toolbar(p: ToolbarProps) {
   const h = p.history;
   if (!buttons.length && !h) return null;
   return (
-    <div className={`rail${p.horizontal ? ' horizontal' : ''}`} aria-label={t('rail.title')}>
+    <div className={`rail${p.horizontal ? ' horizontal' : ''}${buttons.length > 4 ? ' rail-many' : ''}`} aria-label={t('rail.title')}>
       {h && (
         <div className="rail-history">
           <button className="hist-btn" onClick={h.undo} disabled={!h.canUndo} aria-label={t('btn.undo')} title={`${t('btn.undo')} (Ctrl+Z)`}>

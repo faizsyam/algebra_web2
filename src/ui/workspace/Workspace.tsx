@@ -354,7 +354,7 @@ function EqView(p: Props & { ws: EqWS; u: number }) {
     const g = arr ? builderGeom(arr.b, p.X, false, !p.readOnly && !sq) : null;
     return (
       <g key={s}>
-        <AreaBg area={tall} side={s} p={p} tiles={tiles} className={p.ui.activeSide === s ? 'active' : ''} />
+        <AreaBg area={tall} side={s} p={p} tiles={tiles} className={p.readOnly ? '' : ws.autoMirror || p.ui.activeSide === s ? 'active' : 'inactive'} />
         {arr && g && (
           <g transform={`translate(${area.x + Math.max(0, (area.w - g.W) / 2)},${area.y})`} className={sq ? 'locked-square' : ''}>
             <BuilderLayer
