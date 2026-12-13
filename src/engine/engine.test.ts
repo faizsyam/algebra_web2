@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { apply, makeEq, makeMat, solvedValue, wsValue, EqWS, WS, FrameWS, Cmd, lockedSquare } from './commands';
-import { builderFromEdges, builderValue, edgePoly, emptyBuilder, frameValid, isComplete, placeCell, setEdge, signClashes, solveSigns, squareInfo, Builder } from './frame';
+import { apply, makeEq, makeMat, solvedValue, wsValue, EqWS, WS, FrameWS, Cmd, lockedSquare, Stock } from './commands';
+import { builderFromEdges, builderValue, edgePoly, emptyBuilder, frameValid, isComplete, placeCell, setEdge, signClashes, solveSigns, squareInfo, holeCount, Builder } from './frame';
 import { clearZeroPairs, isSimplified, tilesValue, Tile } from './mat';
 import { P, parseExpr, parseRoots, parseSolved, sameRoots } from './parse';
 import { fmtPoly, peq, pmul, pneg, poly } from './poly';
@@ -289,8 +289,7 @@ describe('frame workspace validators', () => {
     for (let i = 0; i < 4; i++) run({ type: 'cellPlace', kind: 'x', sign: 1, r: 0, c: 'new', from: 'stock' });
     run({ type: 'cellPlace', kind: 'x', sign: -1, r: 1, c: 0, from: 'stock' });
     for (let c = 1; c <= 4; c++) run({ type: 'cellPlace', kind: 'unit', sign: -1, r: 1, c, from: 'stock' });
-    run({ type: 'edgeSet', edge: 'top', i: 0, sign: 1 });
-    for (let c = 1; c <= 4; c++) run({ type: 'edgeSet', edge: 'top', i: c, sign: 1 });
+    // the top edge is measured from the finished rectangle, nothing to build by hand
     expect(check({ type: 'frameValid' }, ws, {})).toBe(true);
     expect(check({ type: 'usesAll', p: 'x^2+3x-4' }, ws, {})).toBe(true);
     expect(check({ type: 'frameEdges', a: 'x-1', b: 'x+4' }, ws, {})).toBe(true);
@@ -334,5 +333,36 @@ describe('square found wherever x² sits', () => {
       for (let c = 0; c < 3; c++) cells[`${r},${c}`] = { kind: r === 2 && c === 2 ? 'x2' : r === 2 || c === 2 ? 'x' : 'unit', sign: 1 };
     const b = { ...emptyBuilder(), rows: ['1', '1', 'X'], cols: ['1', '1', 'X'], cells } as Builder;
     expect(squareInfo(b)?.h).toEqual(rat(2));
+  });
+});
+
+describe('frames measure their own sides', () => {
+  const factor = (area: Stock[]): WS => ({ t: 'frame', mode: 'factor', b: emptyBuilder(), stock: area }) as FrameWS;
+  it('x² + 6x + 8: 4 strips right, 2 below gives (x + 2)(x + 4)', () => {
+    let ws = factor([{ kind: 'x2', sign: 1, n: 1 }, { kind: 'x', sign: 1, n: 6 }, { kind: 'unit', sign: 1, n: 8 }]);
+    const run = (c: Cmd) => (ws = ok(apply(ws, c)));
+    run({ type: 'cellPlace', kind: 'x2', sign: 1, r: 'new', c: 'new', from: 'stock' });
+    for (let i = 0; i < 4; i++) run({ type: 'cellPlace', kind: 'x', sign: 1, r: 0, c: 'new', from: 'stock' });
+    for (let i = 0; i < 2; i++) run({ type: 'cellPlace', kind: 'x', sign: 1, r: 'new', c: 0, from: 'stock' });
+    expect(check({ type: 'frameEdges', a: 'x+2', b: 'x+4' }, ws, {})).toBe(false);
+    for (let r = 1; r <= 2; r++) for (let c = 1; c <= 4; c++) run({ type: 'cellPlace', kind: 'unit', sign: 1, r, c, from: 'stock' });
+    expect(check({ type: 'frameValid' }, ws, {})).toBe(true);
+    expect(check({ type: 'frameEdges', a: 'x+2', b: 'x+4' }, ws, {})).toBe(true);
+  });
+  it('x² + 6x + 8 as 3 and 3 leaves one hole and no sides', () => {
+    let ws = factor([{ kind: 'x2', sign: 1, n: 1 }, { kind: 'x', sign: 1, n: 6 }, { kind: 'unit', sign: 1, n: 8 }]);
+    const run = (c: Cmd) => (ws = ok(apply(ws, c)));
+    run({ type: 'cellPlace', kind: 'x2', sign: 1, r: 'new', c: 'new', from: 'stock' });
+    for (let i = 0; i < 3; i++) run({ type: 'cellPlace', kind: 'x', sign: 1, r: 0, c: 'new', from: 'stock' });
+    for (let i = 0; i < 3; i++) run({ type: 'cellPlace', kind: 'x', sign: 1, r: 'new', c: 0, from: 'stock' });
+    let n = 0;
+    for (let r = 1; r <= 3; r++) for (let c = 1; c <= 3; c++) if (n++ < 8) run({ type: 'cellPlace', kind: 'unit', sign: 1, r, c, from: 'stock' });
+    const b = (ws as FrameWS).b;
+    expect(holeCount(b)).toBe(1);
+    expect(edgePoly(b, 'top')).toBeNull();
+  });
+  it('a given edge cannot be rebuilt by hand', () => {
+    const ws: WS = { t: 'frame', mode: 'divide', b: builderFromEdges([{ kind: 'unit', sign: 1 }], null), stock: [] } as FrameWS;
+    expect('err' in apply(ws, { type: 'edgeSet', edge: 'top', i: 0, sign: 1 })).toBe(true);
   });
 });

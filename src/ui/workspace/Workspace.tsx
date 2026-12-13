@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { enterClass, useEnterModes } from './enter';
 import { type Builder, signClashes } from '../../engine/frame';
-import { Cmd, EqWS, FrameWS, MatWS, Side, WS, isPending, lockedSquare, zoneOf } from '../../engine/commands';
+import { Cmd, EqWS, FrameWS, MatWS, Side, WS, isPending, lockedSquare, stockCount, zoneOf } from '../../engine/commands';
 import { layoutFlow, rectOf, Rect, Tile, canPair, center, nearest } from '../../engine/mat';
 import { fmtPoly, psub, isZeroP, poly } from '../../engine/poly';
 import { Kind, dims } from '../../engine/tiles';
@@ -408,7 +408,9 @@ const clashSet = (b: Builder) => {
 function FrameView(p: Props & { ws: FrameWS; u: number }) {
   const { ws } = p;
   const g = builderGeom(ws.b, p.X, ws.mode !== 'arrange', !p.readOnly);
-  const complete = ws.b.rows.length > 0 && ws.b.cols.length > 0 && Object.keys(ws.b.cells).length === ws.b.rows.length * ws.b.cols.length;
+  const measured = ws.mode === 'divide' || ws.mode === 'factor';
+  // every tile is used but the rectangle still has gaps: show the gaps, that is why it is not finished
+  const stuck = measured && stockCount(ws.stock) === 0 && Object.keys(ws.b.cells).length > 0;
   return (
     <BuilderLayer
       b={ws.b}
@@ -417,11 +419,12 @@ function FrameView(p: Props & { ws: FrameWS; u: number }) {
       u={p.u}
       ghosts={p.ghosts}
       edges={ws.mode !== 'arrange'}
-      edgeShadows={{ left: ws.mode === 'factor' && complete, top: (ws.mode === 'factor' || ws.mode === 'divide') && complete }}
-      lockedEdges={{ left: ws.mode !== 'factor', top: ws.mode === 'multiply' }}
+      edgeShadows={{ left: false, top: false }}
+      lockedEdges={{ left: true, top: true }}
+      stuck={stuck}
       dispatch={p.dispatch}
       badCells={p.badCells}
-      clash={ws.mode === 'arrange' ? clashSet(ws.b) : undefined}
+      clash={ws.mode === 'arrange' || ws.mode === 'factor' ? clashSet(ws.b) : undefined}
       showMissingCorner={ws.mode === 'arrange'}
       labels={p.labels}
       sel={p.readOnly ? undefined : p.ui.sel}

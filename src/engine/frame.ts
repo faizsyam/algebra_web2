@@ -291,6 +291,32 @@ export function signClashes(b: Builder): { k: string; want: Sign; rs: Sign; cs: 
   return out;
 }
 
+/**
+ * Divide / factor frames: the sides are read off the rectangle, not built by hand. Once the inside is a complete
+ * rectangle whose signs agree, every unknown edge gets its sign (row × column = cell). Given edges never change;
+ * unknown edges stay empty while the rectangle is incomplete or its signs clash.
+ */
+export function measureEdges(b: Builder, allUsed = true): Builder {
+  const blankR = b.fixedRows ? b.rowSigns : b.rows.map(() => null);
+  const blankC = b.fixedCols ? b.colSigns : b.cols.map(() => null);
+  // the sides are the answer, so they only appear once every tile is in a complete rectangle
+  if (!allUsed || !isComplete(b)) return { ...b, rowSigns: blankR, colSigns: blankC };
+  if (b.fixedRows && b.fixedCols) return b;
+  if (b.fixedRows) {
+    const colSigns = b.cols.map((_, j) => {
+      const s = new Set(b.rows.map((_, i) => b.cells[ck(i, j)].sign * (b.rowSigns[i] ?? 1)));
+      return s.size === 1 ? ([...s][0] as Sign) : null;
+    });
+    return { ...b, colSigns };
+  }
+  const r = solveSigns(b);
+  if ('conflicts' in r) return { ...b, rowSigns: blankR, colSigns: blankC };
+  return { ...b, rowSigns: r.rows, colSigns: r.cols };
+}
+
+/** Empty cells inside the current rectangle (what is still missing to make it whole). */
+export const holeCount = (b: Builder) => (b.rows.length && b.cols.length ? b.rows.length * b.cols.length - cellCount(b) : 0);
+
 export function frameValid(b: Builder): boolean {
   if (!isComplete(b) || !edgesComplete(b)) return false;
   for (const [k, v] of Object.entries(b.cells)) {

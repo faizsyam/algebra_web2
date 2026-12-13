@@ -52,9 +52,47 @@ const TRAY_U: Record<Kind, number> = {
   quarter: 36,
 };
 
-export function Tray({ items, onTap, u, label }: { items: TrayItem[]; onTap: (k: Kind, s: Sign) => void; u: number; label: string }) {
+/**
+ * The one tile panel. Counted tiles (a puzzle's own tiles, "×3") come first and stay visible when used up,
+ * so the learner sees what is left; uncounted tiles can be taken as often as needed.
+ */
+export function Tray({
+  items,
+  onTap,
+  u,
+  label,
+  counted = [],
+  onTapCounted,
+}: {
+  items: TrayItem[];
+  onTap: (k: Kind, s: Sign) => void;
+  u: number;
+  label: string;
+  counted?: Stock[];
+  onTapCounted?: (k: Kind, s: Sign) => void;
+}) {
   const over = useDrag((s) => s.over);
-  const active = useDrag((s) => s.active && s.payload?.from !== 'tray');
+  const active = useDrag((s) => s.active && s.payload?.from !== 'tray' && s.payload?.from !== 'stock');
+  const countedBtn = (s: Stock) => (
+    <button
+      key={'s' + s.kind + s.sign}
+      className={`tray-item counted${s.n === 0 ? ' used' : ''}`}
+      disabled={s.n === 0}
+      aria-label={`${s.kind} ${s.sign > 0 ? '+' : '−'} ×${s.n}`}
+      onPointerDown={(e) => s.n > 0 && beginPress(e, { from: 'stock', kind: s.kind, sign: s.sign }, { u, onTap: () => onTapCounted?.(s.kind, s.sign) })}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onTapCounted?.(s.kind, s.sign);
+        }
+      }}
+    >
+      <TileIcon kind={s.kind} sign={s.sign} u={TRAY_U[s.kind]} labelPx={15} />
+      <span className="tray-n" key={s.n}>
+        ×{s.n}
+      </span>
+    </button>
+  );
   const btn = (it: TrayItem) => (
     <button
       key={it.kind + it.sign}
@@ -75,11 +113,13 @@ export function Tray({ items, onTap, u, label }: { items: TrayItem[]; onTap: (k:
   const rows = items.length > 4 ? [items.filter((it) => it.sign > 0), items.filter((it) => it.sign < 0)].filter((r) => r.length) : [items];
   return (
     <div className={`tray${active ? ' drop-live' : ''}${over?.k === 'tray' ? ' over' : ''}`} data-drop={dropAttr({ k: 'tray' })} aria-label={label}>
-      {rows.map((r, i) => (
-        <div key={i} className="tray-row">
-          {r.map(btn)}
-        </div>
-      ))}
+      {counted.length > 0 && <div className="tray-row counted-row">{counted.map(countedBtn)}</div>}
+      {items.length > 0 &&
+        rows.map((r, i) => (
+          <div key={i} className="tray-row">
+            {r.map(btn)}
+          </div>
+        ))}
     </div>
   );
 }

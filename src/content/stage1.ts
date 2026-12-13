@@ -1,5 +1,5 @@
 import type { Validator } from '../engine/validators';
-import { L, T, TR, and, count, countKind, edgeOf, frameDiv, frameFull, frameMul, frameValidC, gridMat, mat, noZones, pz, stockEmpty, val, zoned } from './dsl';
+import { L, T, TR, and, rectDone, count, countKind, edgeOf, frameDiv, frameFull, frameMul, frameValidC, gridMat, mat, noZones, pz, val, zoned } from './dsl';
 import type { Level, Lesson, Phase, Puzzle, Unit } from './types';
 
 const ZL = [L('kelompok pertama', 'first group'), L('kelompok kedua', 'second group')];
@@ -74,7 +74,7 @@ function mul(id: string, phase: Phase, a: number, b: number, opts: Partial<Puzzl
   const r = opts.readout ?? (phase === 'try' ? 'L0' : 'L1');
   return pz(id, phase, 'frameMultiply', {
     goal,
-    text: L('Sisi kiri = banyak baris (pengali). Isi bagian dalam bingkai.', 'The left edge is the number of rows (the counter). Fill the inside of the frame.'),
+    text: L('Sisi kiri: berapa baris. Sisi atas: isi setiap baris. Isi bingkainya, luasnya adalah hasil kalinya.', 'The left edge says how many rows, the top edge what fills each row. Fill the frame: its area is the product.'),
     ws: frameMul(u(a), u(b)),
     tools: ['flipAll'],
     ghosts: 'full',
@@ -93,8 +93,9 @@ function div(id: string, phase: Phase, n: number, d: number, opts: Partial<Puzzl
   const r = opts.readout ?? (phase === 'try' ? 'L0' : 'L1');
   return pz(id, phase, 'frameDivide', {
     goal,
-    text: L('Bagi ubin ke dalam baris-baris sama banyak. Lalu bangun sisi atas: berapa panjang tiap baris?', 'Share the tiles into equal rows. Then build the top edge: how long is each row?'),
+    text: L('Bagi semua ubin ke dalam baris sama panjang, satu baris untuk tiap ubin di kiri. Panjang barisnya muncul di atas.', 'Share all the tiles into equal rows, one row for each tile on the left. The row length appears on top.'),
     ws: frameDiv(u(d), u(n)),
+    tray: TR.none,
     tools: [],
     ghosts: 'size',
     readout: r,
@@ -119,7 +120,7 @@ const l11: Lesson = {
       ws: mat(''),
       tray: TR.pos1,
       steps: [
-        { text: L('Seret satu ubin kuning dari baki ke papan.', 'Drag one yellow tile from the tray onto the mat.'), done: val('1') },
+        { text: L('Seret satu ubin kuning ke papan.', 'Drag one yellow tile onto the mat.'), done: val('1') },
         { text: L('Bagus: nilainya 1. Seret satu lagi.', 'Nice: that’s 1. Drag in another.'), done: val('2') },
         { text: L('Sekarang seret tiga lagi.', 'Now drag in three more.'), done: val('5') },
       ],
@@ -425,15 +426,11 @@ const l17: Lesson = {
   desc: L('Membagi berarti berbagi ke dalam baris.', 'Dividing means sharing into rows.'),
   puzzles: [
     div('s1.l7.d1', 'discover', 8, 2, {
-      tray: TR.pos1,
-      text: L('Bagi 8 ubin ke dalam 2 baris. Pembagi adalah pengali.', 'Share 8 tiles into 2 rows. The divisor is the counter.'),
-      steps: [
-        { text: L('Letakkan 8 ubin dari baki ke dalam bingkai sebagai 2 baris sama panjang.', 'Place the 8 tiles inside the frame as 2 equal rows.'), done: and(stockEmpty, frameFull) },
-        { text: L('Sekarang bangun sisi atas: seret ubin kuning ke bayangan di atas.', 'Now build the top edge: drag yellow tiles onto the shadows on top.'), done: frameValidC },
-      ],
-      success: L('8 : 2 = 4. Periksa: 2 × 4 = 8 ✓', '8 : 2 = 4. Check: 2 × 4 = 8 ✓'),
+      text: L('Bagi 8 ubin ke dalam 2 baris yang sama panjang.', 'Share 8 tiles into 2 equal rows.'),
+      steps: [{ text: L('Seret ke-8 ubin ke dalam bingkai: 2 baris, sama panjang.', 'Drag all 8 tiles into the frame: 2 rows, the same length.'), done: rectDone }],
+      success: L('Setiap baris berisi 4, jadi 8 : 2 = 4. Sisi atas menunjukkan panjang satu baris.', 'Each row holds 4, so 8 : 2 = 4. The top edge shows the length of one row.'),
     }),
-    div('s1.l7.t1', 'try', 12, 3, { tray: TR.pos1 }),
+    div('s1.l7.t1', 'try', 12, 3),
     div('s1.l7.t2', 'try', -8, 2, { success: L('Bagian dalam merah, sisi kiri kuning, jadi sisi atas harus merah.', 'Red inside, yellow on the left, so the top edge must be red.') }),
     div('s1.l7.m1', 'master', 6, -2),
     div('s1.l7.m2', 'master', -12, -3, { readout: 'L2' }),
@@ -441,7 +438,7 @@ const l17: Lesson = {
       goal: '7 : 2',
       text: L('Bagi 7 ubin ke dalam 2 baris sama panjang. Apa yang terjadi?', 'Share 7 tiles into 2 equal rows. What goes wrong?'),
       ws: frameDiv(u(2), u(7)),
-      tray: TR.pos1,
+      tray: TR.none,
       tools: ['impossible'],
       impossible: true,
       validators: [{ type: 'impossible' }],
@@ -515,9 +512,9 @@ const l18: Lesson = {
     bigMul('s1.l8.m1', 'master', 13, 12),
     pz('s1.l8.m2', 'master', 'frameDivide', {
       goal: '132 : 11',
-      text: L('Susun 132 menjadi persegi panjang dengan sisi kiri 11. Baca sisi atasnya.', 'Arrange 132 into a rectangle with 11 on the left. Read the top edge.'),
+      text: L('Susun 132 menjadi persegi panjang di samping sisi kiri 11. Sisi atas yang muncul adalah 132 : 11.', 'Arrange 132 into a rectangle beside the 11 on the left. The top edge that appears is 132 : 11.'),
       ws: frameDiv(tensEdge(11), base10(132)),
-      tray: TR.ten.slice(1, 3),
+      tray: TR.none,
       tools: [],
       ghosts: 'size',
       readout: 'L1',

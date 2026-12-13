@@ -17,6 +17,8 @@ interface Props {
   edges: boolean;
   /** show empty edge shadows for these edges */
   edgeShadows: { left: boolean; top: boolean };
+  /** all tiles used but the rectangle has gaps: mark the gaps */
+  stuck?: boolean;
   lockedEdges: { left: boolean; top: boolean };
   dispatch: (c: Cmd) => boolean;
   badCells?: Set<string>;
@@ -39,7 +41,7 @@ function fitsSlot(p: Payload | null, b: Builder, r: number | 'new', c: number | 
   return !!tileFits(p.kind, h, w);
 }
 
-export function BuilderLayer({ b, g, X, u, edges, edgeShadows, lockedEdges, dispatch, badCells, clash, showMissingCorner, labels, sel, setSel }: Props) {
+export function BuilderLayer({ b, g, X, u, edges, edgeShadows, lockedEdges, dispatch, badCells, clash, showMissingCorner, labels, sel, setSel, stuck }: Props) {
   const payload = useDrag((s) => s.payload);
   const over = useDrag((s) => s.over);
   const lastTap = useRef<{ k: string; t: number }>({ k: '', t: 0 });
@@ -148,7 +150,7 @@ export function BuilderLayer({ b, g, X, u, edges, edgeShadows, lockedEdges, disp
       } else {
         const corner = cornerCells.has(k);
         out.push(
-          <g key={'e' + k} transform={`translate(${x},${y})`} data-drop={dropAttr({ k: 'slot', r, c })} className={`slot${isOver(r, c) && fitsSlot(payload, b, r, c) ? ' over' : ''}${corner ? ' corner' : ''}`}>
+          <g key={'e' + k} transform={`translate(${x},${y})`} data-drop={dropAttr({ k: 'slot', r, c })} className={`slot${isOver(r, c) && fitsSlot(payload, b, r, c) ? ' over' : ''}${corner ? ' corner' : ''}${stuck ? ' hole' : ''}`}>
             <rect className="slot-bg" x={0.04} y={0.04} width={w - 0.08} height={h - 0.08} rx={0.1} />
             {/* empty slots stay blank: no colour, sign or label that would give away what belongs there */}
           </g>,

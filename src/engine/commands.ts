@@ -11,6 +11,7 @@ import {
   setEdge,
   Slot,
   squareInfo,
+  measureEdges,
   ck,
 } from './frame';
 import {
@@ -384,10 +385,11 @@ function applyBuilderCmd(
 function applyFrame(ws: FrameWS, cmd: Cmd): Outcome {
   switch (cmd.type) {
     case 'edgeSet':
-      if (ws.mode === 'multiply' || (ws.mode === 'divide' && cmd.edge === 'left')) return { err: 'err.edgeGiven' };
+      // divide / factor frames measure their own sides (measureEdges); only free frames take hand-built edges
+      if (ws.mode !== 'arrange') return { err: 'err.edgeGiven' };
       return { ws: { ...ws, b: setEdge(ws.b, cmd.edge, cmd.i, cmd.sign) }, cls: 'silent' };
     case 'edgeFlip': {
-      if (ws.mode === 'multiply' || (ws.mode === 'divide' && cmd.edge === 'left')) return { err: 'err.edgeGiven' };
+      if (ws.mode !== 'arrange') return { err: 'err.edgeGiven' };
       const cur = (cmd.edge === 'left' ? ws.b.rowSigns : ws.b.colSigns)[cmd.i];
       if (!cur) return { err: 'err.nothing' };
       return { ws: { ...ws, b: setEdge(ws.b, cmd.edge, cmd.i, (cur * -1) as Sign) }, cls: 'silent' };
@@ -413,7 +415,8 @@ function applyFrame(ws: FrameWS, cmd: Cmd): Outcome {
   const r = applyBuilderCmd(ws.b, ws.stock, cmd, trayAllowed);
   if ('err' in r) return r;
   const cls: Cls = ws.mode === 'multiply' && cmd.type === 'cellPlace' ? 'silent' : r.cls;
-  return { ws: { ...ws, b: r.b, stock: r.stock }, cls, note: r.note };
+  const b = ws.mode === 'divide' || ws.mode === 'factor' ? measureEdges(r.b, stockCount(r.stock) === 0) : r.b;
+  return { ws: { ...ws, b, stock: r.stock }, cls, note: r.note };
 }
 
 function balanceNote(d: Poly): Note {

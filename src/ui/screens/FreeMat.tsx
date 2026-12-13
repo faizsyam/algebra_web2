@@ -6,7 +6,7 @@ import { transcript } from '../../engine/transcript';
 import type { Tool, TrayItem } from '../../content/types';
 import { useT } from '../../i18n';
 import { useStore } from '../../state/store';
-import { LensSlider, Notebook, Readout, StockPanel, Toolbar, Tray } from '../chrome';
+import { LensSlider, Notebook, Readout, Toolbar, Tray } from '../chrome';
 import { selectedCellKeys } from '../workspace/BuilderLayer';
 import { ArrowLeft } from 'lucide-react';
 import { useDrag } from '../dnd';
@@ -153,7 +153,6 @@ function FreeInner(p: {
       </header>
       <div className="play free-play">
         <section className="board-col">
-          {s.ws.t === 'eq' && s.ws.arr && <StockPanel stock={s.ws.arr.stock} u={u} label={t('ws.stock')} onTap={(k, sg) => { const r = tapCmds(s.ws, k, sg, activeSide, activeZone, true); if (!('err' in r)) r.forEach((c) => dispatch(c)); }} />}
           <div className="board-row">
             <div className="board-main">
           <div className="tray-strip">
@@ -165,6 +164,12 @@ function FreeInner(p: {
             items={p.tray}
             u={u}
             label={t('ws.tray')}
+            counted={s.ws.t === 'eq' && s.ws.arr ? s.ws.arr.stock : []}
+            onTapCounted={(k, sg) => {
+              const r = tapCmds(s.ws, k, sg, activeSide, activeZone, true);
+              if ('err' in r) return p.showErr(r.err);
+              r.forEach((c) => dispatch(c));
+            }}
             onTap={(k, sg) => {
               const r = tapCmds(s.ws, k, sg, activeSide, activeZone);
               if ('err' in r) return p.showErr(r.err);

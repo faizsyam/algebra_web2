@@ -1,22 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { WS, solvedValue, sideValue } from '../../engine/commands';
+import { Stock, WS, solvedValue, sideValue, stockCount } from '../../engine/commands';
 import { countTiles } from '../../engine/mat';
-import { signClashes } from '../../engine/frame';
+import { holeCount, signClashes } from '../../engine/frame';
 import { P } from '../../engine/parse';
 import { evalAt, fmtPoly } from '../../engine/poly';
 import { rnum } from '../../engine/rational';
-import { Kind } from '../../engine/tiles';
+import { KINDS, Kind } from '../../engine/tiles';
 import { notation, transcript } from '../../engine/transcript';
 import { INSIGHTS, UNITS, findLesson, pickTestOut, ALL_LESSONS, stageOfUnit } from '../../content';
 import { L, L10n, Puzzle, PuzzleType, UnitId, InsightId } from '../../content/types';
 import { useT } from '../../i18n';
 import { Attempt, useStore } from '../../state/store';
-import { ANSWER_TOOLS, type AnswerTool, AnswerButtons, Keypad, LensSlider, Notebook, Readout, StockPanel, Toolbar, Tray } from '../chrome';
+import { ANSWER_TOOLS, type AnswerTool, AnswerButtons, Keypad, LensSlider, Notebook, Readout, Toolbar, Tray } from '../chrome';
 import { selectedCellKeys } from '../workspace/BuilderLayer';
 import { askFor } from '../../content/ask';
 import { autoSolved, isAutoPuzzle, stepProgress } from '../../content/steps';
-import { ArrowLeft, Check, ChevronDown, ChevronUp, CircleCheck, Lightbulb, NotebookPen, SkipForward, Trophy, Zap } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, ChevronUp, CircleCheck, Lightbulb, NotebookPen, SkipForward, Target, Trophy, Zap } from 'lucide-react';
 import { useDrag } from '../dnd';
 import { CheckResult, runCheck } from '../feedback';
 import { M } from '../Tile';
@@ -77,13 +77,14 @@ export function Player({ mode }: { mode: Mode }) {
     if (mode === 'lesson') {
       const f = findLesson(id);
       if (!f) return null;
-      return { title: tr(f.lesson.title), num: f.lesson.num, puzzles: f.lesson.puzzles, unit: f.unit, lessonId: f.lesson.id };
+      return { title: tr(f.lesson.title), num: f.lesson.num, aim: tr(f.lesson.desc), puzzles: f.lesson.puzzles, unit: f.unit, lessonId: f.lesson.id };
     }
     const u = UNITS[id as UnitId];
     if (!u) return null;
     return {
       title: (mode === 'challenge' ? t('stage.challenge') : t('stage.testOut')) + ' · ' + tr(u.title),
       num: '',
+      aim: '',
       puzzles: mode === 'challenge' ? u.challenge : pickTestOut(u),
       unit: u,
       lessonId: null as string | null,
@@ -196,6 +197,7 @@ export function Player({ mode }: { mode: Mode }) {
       pz={pz}
       title={ctx.title}
       num={ctx.num}
+      aim={ctx.aim}
       index={i}
       total={ctx.puzzles.length}
       phases={ctx.puzzles.map((p) => p.phase)}
@@ -225,6 +227,8 @@ export function Player({ mode }: { mode: Mode }) {
 interface RunProps {
   pz: Puzzle;
   title: string;
+  /** what this lesson is about, shown above every task so the purpose is never lost */
+  aim: string;
   num: string;
   index: number;
   total: number;
@@ -402,7 +406,7 @@ function PuzzleRun(p: RunProps) {
   const stepText = pz.steps && stepReached.current < pz.steps.length ? tr(pz.steps[stepReached.current].text) : null;
   const level = pz.readout;
   const clashNote = useMemo(() => {
-    const b = s.ws.t === 'frame' && s.ws.mode === 'arrange' ? s.ws.b : s.ws.t === 'eq' && s.ws.arr ? s.ws.arr.b : null;
+    const b = s.ws.t === 'frame' && (s.ws.mode === 'arrange' || s.ws.mode === 'factor') ? s.ws.b : s.ws.t === 'eq' && s.ws.arr ? s.ws.arr.b : null;
     const c = b ? signClashes(b)[0] : undefined;
     if (!c) return null;
     const sg = (x: number) => (x > 0 ? '+' : '−');
@@ -412,10 +416,29 @@ function PuzzleRun(p: RunProps) {
       `The tiles marked ! have the wrong sign. Their row has a ${col(c.rs, false)} strip (${sg(c.rs)}) and their column a ${col(c.cs, false)} strip (${sg(c.cs)}), so a tile here must be (${sg(c.rs)}) × (${sg(c.cs)}) = ${sg(c.want)}: ${col(c.want, false)}.`,
     );
   }, [s.ws]);
+  // all tiles used but the rectangle still has gaps: say so on the board, next to the marked gaps
+  const holeNote = useMemo(() => {
+    if (pz.impossible || s.ws.t !== 'frame' || (s.ws.mode !== 'divide' && s.ws.mode !== 'factor')) return null;
+    const holes = holeCount(s.ws.b);
+    if (!holes || stockCount(s.ws.stock) > 0 || !Object.keys(s.ws.b.cells).length) return null;
+    return holes === 1 ? t('board.hole1') : t('board.holes', { n: holes });
+  }, [s.ws, t, pz.impossible]);
   const trayKinds = [...new Set([...pz.tray.map((x) => x.kind), ...(s.ws.t === 'frame' ? s.ws.stock.map((x) => x.kind) : [])])];
   const lines = useMemo(() => transcript(s.hist, s.idx, s.hist[0].ws.t === 'eq' ? pz.goal : undefined), [s.hist, s.idx, pz.goal]);
   const showFinal = solved ? pz.jadi ?? null : null;
   const stock = s.ws.t === 'frame' ? s.ws.stock : s.ws.t === 'eq' && s.ws.arr ? s.ws.arr.stock : [];
+  // the puzzle's own (counted) tiles, kept in view at ×0 once used so the learner sees nothing is left
+  const counted = useMemo(() => {
+    const hasStock = s.ws.t === 'frame' || (s.ws.t === 'eq' && !!s.ws.arr);
+    if (!hasStock) return [];
+    const seen = new Map<string, Stock>();
+    for (const h of s.hist.slice(0, s.idx + 1)) {
+      const st = h.ws.t === 'frame' ? h.ws.stock : h.ws.t === 'eq' && h.ws.arr ? h.ws.arr.stock : [];
+      for (const e of st) if (!seen.has(e.kind + e.sign)) seen.set(e.kind + e.sign, { kind: e.kind, sign: e.sign, n: 0 });
+    }
+    for (const e of stock) seen.set(e.kind + e.sign, { ...e });
+    return [...seen.values()].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || b.sign - a.sign);
+  }, [s.hist, s.idx, s.ws, stock]);
   const uTray = settings.tileSize === 'large' ? 44 : 36;
   const notebookShown = level !== 'L2' && level !== 'L3' ? true : solved;
   const hintTexts = [pz.hints?.[0] ?? H1[pz.type], pz.hints?.[1], pz.hints?.[2]];
@@ -472,6 +495,11 @@ function PuzzleRun(p: RunProps) {
               <span className={`phase-chip ${pz.phase}`}>{t('phase.' + pz.phase)}</span>
               <span className="task-label">{t('task.title')}</span>
             </div>
+            {p.aim && (
+              <p className="prompt-aim">
+                <Target size={14} aria-hidden /> {p.aim}
+              </p>
+            )}
             {pz.goal && (
               <div className="prompt-goal">
                 <M tex={pz.goal} />
@@ -535,25 +563,30 @@ function PuzzleRun(p: RunProps) {
         </aside>
 
         <section className="board-col">
-          <StockPanel stock={stock} u={uTray} onTap={(k, sg) => onTray(k, sg, true)} label={t('ws.stock')} />
           <div className="board-row">
             <div className="board-main">
-          {pz.tray.length > 0 && (
+          {(pz.tray.length > 0 || counted.length > 0) && (
             <div className="tray-strip">
               <div className="tray-side">
                 <div className="col-label">{t('ws.tray')}</div>
-                <div className="tray-help">{t('ws.trayHelp')}</div>
+                <div className="tray-help">{t(counted.length ? (pz.tray.length ? 'ws.mixedHelp' : 'ws.countedHelp') : 'ws.trayHelp')}</div>
               </div>
-              <Tray items={pz.tray} u={uTray} onTap={(k, sg) => onTray(k, sg)} label={t('ws.tray')} />
+              <Tray items={pz.tray} counted={counted} u={uTray} onTap={(k, sg) => onTray(k, sg)} onTapCounted={(k, sg) => onTray(k, sg, true)} label={t('ws.tray')} />
             </div>
           )}
             <div className="board-head">
               <Readout ws={s.ws} level={level} lensX={lensX} peekLeft={peekUntil > Date.now()} onPeek={() => (setPeeks((n) => n + 1), setPeekUntil(Date.now() + 2000))} />
               <LensSlider lensX={lensX} setLensX={setLensX} />
-              {clashNote && (
+              {clashNote ? (
                 <p className="board-note warn" role="status">
                   {tr(clashNote)}
                 </p>
+              ) : (
+                holeNote && (
+                  <p className="board-note warn" role="status" key="holes">
+                    {holeNote}
+                  </p>
+                )
               )}
             </div>
             <div className="ws-wrap">

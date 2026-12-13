@@ -105,6 +105,8 @@ export const countKind = (kind: Kind, sign: Sign, n: number) => (ws: WS) =>
 export const noZones = (ws: WS) => ws.t === 'mat' && !ws.zones;
 export const frameValidC = (ws: WS) => ws.t === 'frame' && frameValid(ws.b);
 export const frameFull = (ws: WS) => ws.t === 'frame' && isComplete(ws.b);
+/** A divide / factor rectangle is finished: every tile used, no gaps, signs agree (so its sides are measured). */
+export const rectDone = (ws: WS) => ws.t === 'frame' && stockCount(ws.stock) === 0 && frameValid(ws.b);
 export const stockEmpty = (ws: WS) => ws.t === 'frame' && stockCount(ws.stock) === 0;
 export const eqSolved = (v: number) => (ws: WS) => ws.t === 'eq' && rnum(solvedValue(ws) ?? { n: 999, d: 1 }) === v;
 export const eqSide = (side: 'L' | 'R', p: string) => (ws: WS) => {

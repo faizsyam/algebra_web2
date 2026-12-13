@@ -69,6 +69,26 @@ describe('shortcuts still finish', () => {
     expect(finishes(pz, ws, init)).toBe(true);
   });
 
+  it('2.8: a smaller rectangle with tiles left over does not finish', () => {
+    const pz = byId('s2.l8.d1');
+    const init = pz.ws();
+    const ws = run(init, [
+      { type: 'cellPlace', kind: 'x2', sign: 1, r: 'new', c: 'new', from: 'stock' },
+      ...[0, 1, 2].map(() => ({ type: 'cellPlace', kind: 'x', sign: 1, r: 0, c: 'new', from: 'stock' }) as Cmd),
+    ]);
+    expect(finishes(pz, ws, init)).toBe(false);
+  });
+
+  it('2.8: 4 strips right, 2 below and the 8 units finishes', () => {
+    const pz = byId('s2.l8.d1');
+    const init = pz.ws();
+    const cmds: Cmd[] = [{ type: 'cellPlace', kind: 'x2', sign: 1, r: 'new', c: 'new', from: 'stock' }];
+    for (let i = 0; i < 4; i++) cmds.push({ type: 'cellPlace', kind: 'x', sign: 1, r: 0, c: 'new', from: 'stock' });
+    for (let i = 0; i < 2; i++) cmds.push({ type: 'cellPlace', kind: 'x', sign: 1, r: 'new', c: 0, from: 'stock' });
+    for (let r = 1; r <= 2; r++) for (let c = 1; c <= 4; c++) cmds.push({ type: 'cellPlace', kind: 'unit', sign: 1, r, c, from: 'stock' });
+    expect(finishes(pz, run(init, cmds), init)).toBe(true);
+  });
+
   it('steps already true at the start are not skipped to', () => {
     const pz = byId('s3.l2.d1');
     const init = pz.ws();

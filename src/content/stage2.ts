@@ -1,6 +1,6 @@
 import type { WS } from '../engine/commands';
 import type { Validator } from '../engine/validators';
-import { L, T, TR, and, frameDiv, frameFactor, frameFull, frameMul, frameValidC, fromP, mat, noZones, pz, stockEmpty, val, zoned } from './dsl';
+import { L, T, TR, rectDone, frameDiv, frameFactor, frameMul, frameValidC, fromP, mat, noZones, pz, val, zoned } from './dsl';
 import type { Level, Lesson, Phase, Puzzle, Unit } from './types';
 
 const W = 22;
@@ -81,7 +81,7 @@ function mulE(id: string, phase: Phase, a: string, b: string, opts: Partial<Puzz
   const goal = `${a.length > 2 || a.includes('x') ? `(${a})` : a}(${b})`;
   return pz(id, phase, 'frameMultiply', {
     goal,
-    text: L('Yang dicari: hasil kalinya. Isi bagian dalam bingkai.', 'What we need to find: the product. Fill the inside of the frame.'),
+    text: L('Setiap bagian sisi kiri bertemu setiap bagian sisi atas. Isi bingkainya: luasnya adalah hasil kalinya.', 'Every part of the left edge meets every part of the top. Fill the frame: its area is the product.'),
     ws: frameMul(fromP(a), fromP(b)),
     tray: TR.alg,
     tools: ['flipAll'],
@@ -97,9 +97,9 @@ function divE(id: string, phase: Phase, area: string, side: string, other: strin
   const r = opts.readout ?? (phase === 'try' ? 'L0' : 'L1');
   return pz(id, phase, 'frameDivide', {
     goal: `(${t(area)}) \\div (${side})`,
-    text: L('Luas dan satu sisi diketahui. Lengkapi persegi panjangnya, lalu bangun sisi atas.', 'You know the area and one side. Complete the rectangle, then build the top edge.'),
+    text: L('Sisi kiri sudah ada. Susun semua ubin menjadi persegi panjang di sampingnya. Sisi atas yang muncul adalah jawabannya.', 'The left edge is given. Arrange all the tiles into a rectangle beside it. The top edge that appears is the answer.'),
     ws: frameDiv(fromP(side), fromP(area)),
-    tray: TR.x,
+    tray: TR.none,
     tools: ['stockZeroPair'],
     ghosts: 'size',
     readout: r,
@@ -115,9 +115,9 @@ function factorE(id: string, phase: Phase, area: string, a: string | null, b: st
   const v: Validator[] = a && b ? [{ type: 'frameValid' }, { type: 'usesAll', p: area }, { type: 'frameEdges', a, b }, ...typed(r, area, 'factored')] : [{ type: 'impossible' }];
   return pz(id, phase, 'factor', {
     goal: t(area),
-    text: L('Susun ubin menjadi persegi panjang (x² di sudut), lalu bangun kedua sisinya.', 'Arrange the tiles into a rectangle (x² in the corner), then build both edges.'),
+    text: L('Susun semua ubin menjadi satu persegi panjang tanpa celah. Sisi-sisinya adalah faktornya.', 'Arrange all the tiles into one rectangle with no gaps. Its sides are the factors.'),
     ws: frameFactor(fromP(area)),
-    tray: TR.x,
+    tray: TR.none,
     tools: a ? ['stockZeroPair'] : ['stockZeroPair', 'impossible'],
     ghosts: 'none',
     readout: r,
@@ -330,9 +330,9 @@ const l25: Lesson = {
     factorE('s2.l5.m1', 'master', '3x+3', '3', 'x+1', { text: L('Susun 3x + 3 menjadi baris-baris sama. Berapa baris, berisi apa?', 'Arrange 3x + 3 into equal rows. How many rows, of what?') }),
     pz('s2.l5.m2', 'master', 'factor', {
       goal: '4x + 8',
-      text: L('Susun 4x + 8 menjadi baris-baris sama, lalu bangun sisinya.', 'Arrange 4x + 8 into equal rows, then build the edges.'),
+      text: L('Susun 4x + 8 menjadi baris-baris yang sama. Buat sebanyak mungkin baris.', 'Arrange 4x + 8 into identical rows. Make as many rows as you can.'),
       ws: frameFactor(fromP('4x+8')),
-      tray: TR.x,
+      tray: TR.none,
       tools: [],
       ghosts: 'none',
       readout: 'L1',
@@ -378,10 +378,10 @@ const l27: Lesson = {
   puzzles: [
     divE('s2.l7.d1', 'discover', 'x^2+3x+2', 'x+1', 'x+2', {
       steps: [
-        { text: L('Letakkan ubin dari baki ke dalam bingkai sampai persegi panjangnya penuh.', 'Place the tray tiles inside the frame until the rectangle is full.'), done: and(frameFull, stockEmpty) },
-        { text: L('Bangun sisi atas dengan ubin x dan satuan.', 'Build the top edge with x-strips and units.'), done: frameValidC },
+        { text: L('Letakkan x² di samping baris x pada sisi kiri.', 'Put x² beside the x row of the left edge.'), done: (ws) => ws.t === 'frame' && Object.values(ws.b.cells).some((c) => c.kind === 'x2') },
+        { text: L('Pakai semua ubin lainnya sampai persegi panjangnya penuh. Sisi atasnya akan muncul sendiri.', 'Use all the other tiles until the rectangle is full. The top edge will appear by itself.'), done: rectDone },
       ],
-      success: L('Periksa: (x + 1)(x + 2) = x² + 3x + 2 ✓', 'Check: (x + 1)(x + 2) = x² + 3x + 2 ✓'),
+      success: L('Sisi atasnya x + 2, jadi (x² + 3x + 2) : (x + 1) = x + 2. Periksa: (x + 1)(x + 2) = x² + 3x + 2 ✓', 'The top edge is x + 2, so (x² + 3x + 2) ÷ (x + 1) = x + 2. Check: (x + 1)(x + 2) = x² + 3x + 2 ✓'),
     }),
     divE('s2.l7.t1', 'try', 'x^2+5x+6', 'x+2', 'x+3'),
     divE('s2.l7.m1', 'master', 'x^2+3x-4', 'x-1', 'x+4', {
@@ -405,14 +405,19 @@ const l28: Lesson = {
     factorE('s2.l8.d1', 'discover', 'x^2+6x+8', 'x+2', 'x+4', {
       steps: [
         { text: L('Letakkan x² di sudut.', 'Put x² in the corner.'), done: (ws) => ws.t === 'frame' && Object.values(ws.b.cells).some((c) => c.kind === 'x2') },
+        { text: L('Taruh ubin x di kanan dan di bawah x².', 'Put strips to the right of x² and below it.'), done: (ws) => ws.t === 'frame' && ws.b.rows.length > 1 && ws.b.cols.length > 1 },
         {
-          text: L('Bagi 6 ubin x: sebagian di kanan, sebagian di bawah. Sudutnya harus memuat tepat 8 satuan. (5 + 1 memberi 5 tempat; 4 + 2 memberi 8!)', 'Split the 6 strips: some right, some below. The corner must hold exactly 8 units. (5 + 1 gives 5 spaces; 4 + 2 gives 8!)'),
-          done: and(frameFull, stockEmpty),
+          text: L('Isi sudutnya dengan 8 satuan. Ada celah atau sisa? Pindahkan ubin x dari kanan ke bawah, atau sebaliknya, sampai pas.', 'Fill the corner with the 8 units. A gap or a leftover? Move strips from the right to below, or back, until it fits.'),
+          done: rectDone,
         },
-        { text: L('Bangun kedua sisinya.', 'Build both edges.'), done: frameValidC },
+      ],
+      hints: [
+        L('Sudutnya punya (ubin x di kanan) × (ubin x di bawah) tempat. Kamu punya 8 satuan.', 'The corner has (strips on the right) × (strips below) spaces. You have 8 units.'),
+        L('3 dan 3 memberi 3 × 3 = 9 tempat, satu terlalu banyak. Coba 4 di kanan dan 2 di bawah.', '3 and 3 give 3 × 3 = 9 spaces, one too many. Try 4 on the right and 2 below.'),
+        L('4 × 2 = 8: pas. Sisi-sisinya x + 2 dan x + 4.', '4 × 2 = 8: it fits. The sides are x + 2 and x + 4.'),
       ],
       insight: 'factorSides',
-      success: L('x² + 6x + 8 = (x + 2)(x + 4). Memfaktorkan berarti mencari sisi-sisinya.', 'x² + 6x + 8 = (x + 2)(x + 4). Factoring means finding the sides.'),
+      success: L('Sisi-sisinya muncul: x + 2 dan x + 4. Jadi x² + 6x + 8 = (x + 2)(x + 4). Memfaktorkan berarti mencari sisi-sisi persegi panjang.', 'The sides appeared: x + 2 and x + 4. So x² + 6x + 8 = (x + 2)(x + 4). Factoring means finding a rectangle’s sides.'),
     }),
     factorE('s2.l8.t1', 'try', 'x^2+5x+4', 'x+1', 'x+4'),
     factorE('s2.l8.t2', 'try', 'x^2+3x', 'x', 'x+3'),

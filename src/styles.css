@@ -430,6 +430,19 @@ h3 {
 .slot.corner .slot-bg {
   stroke: var(--pending);
 }
+/* every tile is used but the rectangle has gaps: the gaps say why it is not finished */
+.slot.hole .slot-bg {
+  fill: rgba(201, 134, 42, 0.12);
+  stroke: var(--pending);
+  stroke-width: 0.06;
+  stroke-dasharray: 0.16 0.1;
+  animation: hole-pulse 1.6s ease-in-out infinite;
+}
+@keyframes hole-pulse {
+  50% {
+    fill: rgba(201, 134, 42, 0.22);
+  }
+}
 .corner-guide {
   fill: none;
   stroke: var(--pending);
@@ -1567,6 +1580,32 @@ h3 {
   align-items: center;
   gap: 0.25rem;
 }
+/* counted tiles: the puzzle's own tiles with what is left; extra tiles follow after a thin rule */
+.tray-item.counted {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.tray-n {
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  animation: pop-on 260ms var(--spring) both;
+}
+.tray-item.counted.used {
+  opacity: 0.32;
+  cursor: default;
+  filter: grayscale(0.6);
+}
+.tray-item.counted.used:hover {
+  background: transparent;
+}
+.counted-row + .tray-row {
+  border-top: 1px dashed var(--line);
+  padding-top: 0.4rem;
+}
 .tray-strip .tray-item {
   padding: 4px;
 }
@@ -1983,6 +2022,20 @@ h3 {
 .step.done .step-dot {
   background: var(--success);
   color: #fff;
+}
+.prompt-aim {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0.45rem 0 0.1rem;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+.prompt-aim svg {
+  flex: none;
+  margin-top: 0.12rem;
+  color: #8a5a0c;
 }
 .answer-panel {
   flex: 1;

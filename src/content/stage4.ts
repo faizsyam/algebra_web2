@@ -29,7 +29,7 @@ function arrange(id: string, phase: Phase, start: string, opts: Partial<Puzzle> 
     goal: start.replace(/\^2/g, '^2'),
     text: L('Susun menjadi persegi: x² di sudut, ubin x dibagi rata ke kanan dan ke bawah. Lengkapi sudutnya.', 'Make it a square: x² in the corner, strips split evenly right and below. Complete the corner.'),
     ws: frameArrange(fromP(start)),
-    // the tray is only for filling a missing corner: when the start has no units (x² + bx), offer +1 tiles; otherwise everything needed is in the stock
+    // extra (uncounted) tiles are only for filling a missing corner: when the start has no units (x² + bx), offer +1 tiles; otherwise everything needed is in the stock
     tray: fromP(start).some((t) => t.kind === 'unit') ? TR.none : TR.pos1,
     tools: [],
     ghosts: 'none',
@@ -155,7 +155,7 @@ const l42: Lesson = {
 
 function complete(id: string, phase: Phase, start: string, add: number, opts: Partial<Puzzle> & { typed?: string; form?: 'factored' | 'number' } = {}) {
   return arrange(id, phase, start, {
-    text: L('Susun sedekat mungkin dengan persegi, lalu isi sudut yang hilang dengan satuan dari baki sampai menjadi persegi.', 'Arrange these as close to a square as you can, then fill the missing corner with units from the tray until it is a square.'),
+    text: L('Susun menjadi persegi: x² di sudut, setengah ubin x di kanan, setengah di bawah. Lalu isi sudut yang kosong dengan satuan kuning.', 'Make a square: x² in the corner, half the strips on the right, half below. Then fill the empty corner with yellow units.'),
     jadi: undefined,
     success: L(`Tambah ${add} satuan untuk melengkapi kuadrat.`, `Add ${add} units to complete the square.`),
     ...opts,
@@ -171,7 +171,7 @@ const l43: Lesson = {
     complete('s4.l3.d1', 'discover', 'x^2+6x', 9, {
       steps: [
         { text: L('Letakkan x² dan bagi ubin x: 3 di kanan, 3 di bawah.', 'Place x² and split the strips: 3 right, 3 below.'), done: (ws) => ws.t === 'frame' && ws.stock.length === 0 },
-        { text: L('Lihat sudut yang hilang? Isi dengan satuan dari baki.', 'See the missing corner? Fill it with units from the tray.'), done: (ws) => ws.t === 'frame' && Object.keys(ws.b.cells).length === ws.b.rows.length * ws.b.cols.length && ws.b.rows.length > 1 },
+        { text: L('Lihat sudut yang kosong? Isi dengan satuan kuning.', 'See the empty corner? Fill it with yellow units.'), done: (ws) => ws.t === 'frame' && Object.keys(ws.b.cells).length === ws.b.rows.length * ws.b.cols.length && ws.b.rows.length > 1 },
       ],
       success: L('x² + 6x + 9 = (x + 3)². Sekarang, lengkapi kuadratnya!', 'x² + 6x + 9 = (x + 3)². Now, complete the square!'),
     }),
@@ -210,7 +210,7 @@ const l45: Lesson = {
     quad('s4.l5.d1', 'discover', 'x^2 + 6x', '7', ['1', '-7'], {
       steps: [
         { text: L('Pilih sisi kiri, tekan Susun, dan buat x² dengan 3 ubin x di kanan dan 3 di bawah.', 'Select the left side, press Arrange, and build x² with 3 strips right and 3 below.'), done: arrSide },
-        { text: L('Isi sudut yang hilang dengan 9 satuan dari baki (≠ muncul). Lalu tambah 9 ke sisi kanan (Tambah banyak).', 'Fill the missing corner with 9 units from the tray (≠ appears). Then add 9 to the right side (Add many).'), done: locked },
+        { text: L('Isi sudut yang kosong dengan 9 satuan kuning (≠ muncul). Lalu tambah 9 ke sisi kanan (Tambah banyak).', 'Fill the empty corner with 9 yellow units (≠ appears). Then add 9 to the right side (Add many).'), done: locked },
         { text: L('(x + 3)² = 16. Tekan Cari sisinya.', '(x + 3)² = 16. Press Find the side.'), done: branched },
         {
           text: L(
