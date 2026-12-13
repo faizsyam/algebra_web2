@@ -363,7 +363,8 @@ export function SettingsScreen() {
           </div>
           <div>
             <dt>{t('about.sources')}</dt>
-            <dd>{t('about.sourcesText')}</dd>
+            <dd>{t('about.source1')}</dd>
+            <dd>{t('about.source2')}</dd>
           </div>
         </dl>
         <p className="muted small">{t('about.storage')}</p>
